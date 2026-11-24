@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('currency', 10)->default('IDR');
+            $table->boolean('email_reminder_enabled')->default(false);
             $table->rememberToken();
             $table->timestamps();
         });
