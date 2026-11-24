@@ -1,28 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
 import 'core/theme/app_theme.dart';
 import 'core/routing/app_router.dart';
 import 'core/config/app_config.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    const ProviderScope(
-      child: NexBillApp(),
-    ),
-  );
+  await initializeDateFormatting('id_ID', null);
+  runApp(const ProviderScope(child: NexBillApp()));
 }
 
-class NexBillApp extends StatelessWidget {
+class NexBillApp extends ConsumerWidget {
   const NexBillApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
     return MaterialApp.router(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      routerConfig: appRouter,
+      routerConfig: router,
     );
   }
 }
