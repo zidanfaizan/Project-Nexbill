@@ -11,8 +11,8 @@ Dokumen ini diperbarui secara berkala sebagai catatan kemajuan nyata (*real prog
 | **Phase 0** | Analysis, Architecture, Schema Normalization, and Planning | **DONE** | 24 November 2026 |
 | **Phase 1** | Project Foundation (Monorepo, Laravel Setup, Flutter Setup) | **DONE** | 24 November 2026 |
 | **Phase 2** | Backend Foundation (Auth, Categories, Transactions, Policies) | **DONE** | 24 November 2026 |
-| **Phase 3** | Subscription Engine, Payment Execution, Dashboard API | PENDING | Menunggu instruksi user |
-| **Phase 4** | Mobile UI Implementation & REST API Integration | PENDING | - |
+| **Phase 3** | Subscription Engine, Payment Execution, Dashboard API | **DONE** | 24 November 2026 |
+| **Phase 4** | Mobile UI Implementation & REST API Integration | PENDING | Menunggu instruksi user |
 | **Phase 5** | Local Notifications, Rescheduling, Polish, Android Review | PENDING | - |
 | **Phase 6** | Railway Deployment, Release Build APK, Final Academic Report| PENDING | - |
 
@@ -53,33 +53,48 @@ Dokumen ini diperbarui secara berkala sebagai catatan kemajuan nyata (*real prog
 
 ### Phase 2: Backend Foundation (Selesai)
 * **Pekerjaan yang Diselesaikan**:
-  1. **Database Migration Lengkap**:
-     - `users`: penambahan kolom `currency` (default 'IDR') dan `email_reminder_enabled` (boolean).
-     - `categories`: `id`, `user_id`, `name`, `type` (income/expense), `icon`, `color`, `softDeletes`, composite index `(user_id, type)`.
-     - `subscriptions`: `id`, `user_id`, `category_id`, `name`, `cost` (DECIMAL 15,2), `billing_cycle`, `start_date`, `next_billing_date`, `reminder_days_before`, `auto_renew`, `status`, `notes`, `cancelled_at`, `softDeletes`.
-     - `transactions`: `id`, `user_id`, `category_id`, `subscription_id` (nullable), `amount` (DECIMAL 15,2), `type`, `description`, `transaction_date`, `subscription_due_date` (nullable), `payment_method`, `notes`, `softDeletes`, unique composite index `(subscription_id, subscription_due_date)` untuk proteksi *idempotency*.
-     - `reminders`: `id`, `subscription_id`, `remind_at`, `status`, `sent_at`, `read_at`.
-  2. **Eloquent Models & Relationships**:
-     - `User`, `Category`, `Subscription`, `Transaction`, `Reminder` dengan relasi OOP (`hasMany`, `belongsTo`), casting tipe data desimal dan tanggal, serta soft delete.
-  3. **Sanctum Authentication API & Default Seeder**:
-     - Form Requests: `RegisterRequest`, `LoginRequest`.
-     - Service: `AuthService` (secara otomatis men-seed 9 kategori default esensial untuk akun baru dalam transaksi DB atomik).
-     - Endpoints: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`.
-  4. **Category Management CRUD & Authorization**:
-     - Policy: `CategoryPolicy` (memastikan isolasi multi-tenant).
-     - Form Requests: `StoreCategoryRequest`, `UpdateCategoryRequest`.
-     - Service & Resource: `CategoryService`, `CategoryResource`.
-     - Controller: `CategoryController` (`GET`, `POST`, `GET {id}`, `PUT {id}`, `DELETE {id}`).
-  5. **Transaction Management CRUD & Multi-Tenant Guard**:
-     - Policy: `TransactionPolicy`.
-     - Form Requests: `StoreTransactionRequest` (memvalidasi kepemilikan `category_id` oleh user yang login), `UpdateTransactionRequest`.
-     - Service & Resource: `TransactionService` (filter tanggal, kategori, jenis, search keyword, pagination), `TransactionResource`.
-     - Controller: `TransactionController`.
+  1. Database Migration lengkap (`users`, `categories`, `subscriptions`, `transactions`, `reminders`).
+  2. Eloquent Models & OOP relationships (`User`, `Category`, `Subscription`, `Transaction`, `Reminder`).
+  3. Autentikasi Sanctum & Seeder 9 kategori default per pengguna baru.
+  4. Manajemen Kategori CRUD & Policy Authorization.
+  5. Manajemen Transaksi CRUD dengan pertahanan validasi kepemilikan kategori.
+  6. Automated feature tests (25 tests passed).
+
+---
+
+### Phase 3: Subscription Engine, Payment Execution, & Dashboard Analytics (Selesai)
+* **Pekerjaan yang Diselesaikan**:
+  1. **Subscription Management CRUD & Policy**:
+     - `SubscriptionPolicy`: Menjamin isolasi data langganan per akun pengguna (403 Forbidden pada akses akun lain).
+     - Form Requests: `StoreSubscriptionRequest`, `UpdateSubscriptionRequest`, `PaySubscriptionRequest`.
+     - `SubscriptionService`: Penanganan siklus tagihan (`weekly`, `monthly`, `quarterly`, `yearly`).
+     - `SubscriptionResource`: Mengembalikan `normalized_monthly_cost` dan `days_remaining` menuju jatuh tempo.
+     - Controller: `SubscriptionController` (`GET`, `POST`, `GET {id}`, `PUT {id}`, `DELETE {id}`, `GET {id}/payments`).
+  2. **Logika Normalisasi Biaya & Kalkulasi Tanggal Aman**:
+     - Formula normalisasi bulanan:
+       - Weekly: `round(cost * 52 / 12, 2)`
+       - Monthly: `cost`
+       - Quarterly: `round(cost / 3, 2)`
+       - Yearly: `round(cost / 12, 2)`
+     - Algoritma pemajuan tanggal jatuh tempo (`calculateNextBillingDate`) yang aman terhadap akhir bulan (31 Jan $\rightarrow$ 28 Feb) dan tahun kabisat (31 Jan 2028 $\rightarrow$ 29 Feb 2028) menggunakan `addMonthNoOverflow()`.
+  3. **Eksekusi Pembayaran ("Mark as Paid") dengan Idempotency**:
+     - Endpoint `POST /api/v1/subscriptions/{id}/pay`.
+     - Transaksi database atomik: mencatat pengeluaran riil baru di tabel `transactions`, memajukan tanggal jatuh tempo `next_billing_date`, dan menyinkronkan jadwal `reminders`.
+     - **Pencegahan Duplicate Payment**: Dilindungi oleh pengecekan logika aplikasi dan unique constraint database pada `(subscription_id, subscription_due_date)`. Percobaan membayar siklus yang sama dua kali menghasilkan error 422 Unprocessable Entity.
+  4. **Financial Dashboard & Zero Double-Counting**:
+     - Endpoint `GET /api/v1/dashboard`: Mengembalikan saldo bersih, total pemasukan, total pengeluaran, jumlah langganan aktif, estimasi biaya komitmen bulanan, langganan terdekat, dan 5 transaksi terakhir.
+     - **Prinsip Zero Double-Counting**: Proyeksi biaya langganan hanya ditampilkan sebagai komitmen keuangan, tidak mengurangi saldo kas riil sebelum benar-benar ditandai sudah dibayar.
+     - Endpoint `GET /api/v1/analytics/expenses`: Tren pemasukan vs pengeluaran selama 6 bulan terakhir.
+     - Endpoint `GET /api/v1/analytics/categories`: Distribusi pengeluaran per kategori lengkap dengan persentase proporsional.
+  5. **Notification Center API**:
+     - Endpoint `GET /api/v1/notifications`: Mengambil jadwal pengingat tagihan langganan.
+     - Endpoint `PATCH /api/v1/notifications/{id}/read`: Menandai notifikasi telah dibaca (`read_at`).
   6. **Automated Feature Tests**:
-     - `tests/Feature/AuthTest.php`: 8 test cases (register, default categories seeding, email duplikat, login berhasil/gagal, logout, me, unauthenticated 401).
-     - `tests/Feature/CategoryTest.php`: 8 test cases (list user categories, filter type, create, update, soft delete, cross-user isolation 403).
-     - `tests/Feature/TransactionTest.php`: 7 test cases (create income/expense, decimal accuracy, block other user category 422, filter multi-kriteria, search keyword, update, soft delete, cross-user manipulation 403).
+     - `tests/Feature/SubscriptionTest.php`: 10 skenario (CRUD, isolasi tenant, normalisasi biaya, kalkulasi tanggal akhir bulan/kabisat, eksekusi pembayaran atomik, dan pencegahan duplikasi pembayaran).
+     - `tests/Feature/DashboardTest.php`: 3 skenario (kalkulasi ringkasan, zero double-counting, tren 6 bulan, dan distribusi persentase kategori).
+     - `tests/Feature/NotificationTest.php`: 3 skenario (daftar pengingat, mark as read, dan otorisasi cross-user).
 * **Hasil Pengujian**:
-  - `php artisan test`: **Passed! (25 tests, 89 assertions, 0 failures)**.
+  - `php artisan test`: **Passed! (38 tests, 145 assertions, 0 failures)**.
+  - `flutter test`: **Passed! (1 test, 0 failures)**.
 * **Tahapan Berikutnya**:
-  - Menunggu instruksi pengguna untuk melangkah ke **Phase 3: Subscription and Analytics Backend** (Implementasi logika siklus langganan, service kalkulasi tanggal anti-anomali kabisat/akhir bulan, transaksi atomik "Mark as Paid", kalkulasi dashboard, dan analytics endpoint).
+  - Menunggu instruksi pengguna untuk memulai **Phase 4: Mobile UI and Integration** (Implementasi Dio client dengan auth interceptor, Riverpod providers, UI autentikasi, Dashboard interaktif dengan FL Chart, UI transaksi, UI manajemen kategori, dan UI langganan digital).

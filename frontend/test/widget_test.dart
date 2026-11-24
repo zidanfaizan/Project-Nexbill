@@ -3,12 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nexbill/main.dart';
 
 void main() {
-  testWidgets('NexBillApp renders dashboard smoke test', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: NexBillApp(),
-      ),
-    );
+  testWidgets('NexBillApp renders dashboard smoke test', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: NexBillApp()));
     await tester.pumpAndSettle();
 
     // Verifikasi identitas dan komponen dasar
