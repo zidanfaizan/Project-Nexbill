@@ -80,6 +80,30 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
       }
     } catch (_) {}
   }
+
+  Future<void> markAllAsRead() async {
+    try {
+      final response = await _apiClient.dio.patch('/v1/notifications/read-all');
+      if (response.statusCode == 200) {
+        state = state.copyWith(
+          notifications: state.notifications.map((n) {
+            return NotificationModel(
+              id: n.id,
+              subscriptionId: n.subscriptionId,
+              subscriptionName: n.subscriptionName,
+              subscriptionCost: n.subscriptionCost,
+              subscriptionDueDate: n.subscriptionDueDate,
+              remindAt: n.remindAt,
+              status: n.status,
+              sentAt: n.sentAt,
+              readAt: DateTime.now().toIso8601String(),
+              isRead: true,
+            );
+          }).toList(),
+        );
+      }
+    } catch (_) {}
+  }
 }
 
 final notificationsProvider = StateNotifierProvider<NotificationsNotifier, NotificationsState>((ref) {

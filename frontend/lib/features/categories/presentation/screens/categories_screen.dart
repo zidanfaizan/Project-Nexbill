@@ -163,17 +163,26 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
   }
 
   Widget _buildCategoryList(List categories) {
-    if (categories.isEmpty) {
-      return const Center(
-        child: Text('Belum ada kategori.', style: TextStyle(color: AppColors.textSecondary)),
-      );
-    }
-
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: categories.length,
-      separatorBuilder: (_, index) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
+    return RefreshIndicator(
+      onRefresh: () => ref.read(categoriesProvider.notifier).loadCategories(),
+      child: categories.isEmpty
+          ? LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: const Center(
+                    child: Text('Belum ada kategori.', style: TextStyle(color: AppColors.textSecondary)),
+                  ),
+                ),
+              ),
+            )
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              itemCount: categories.length,
+              separatorBuilder: (_, index) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
         final cat = categories[index];
         return Card(
           child: ListTile(
@@ -210,6 +219,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
           ),
         );
       },
-    );
-  }
+    ),
+  );
+}
 }

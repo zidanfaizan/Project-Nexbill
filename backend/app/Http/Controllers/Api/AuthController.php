@@ -73,4 +73,25 @@ class AuthController extends Controller
             'data' => new UserResource($request->user()),
         ], 200);
     }
+
+    /**
+     * Memperbarui profil dan preferensi pengguna.
+     */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'currency' => 'sometimes|required|string|max:10',
+            'email_reminder_enabled' => 'sometimes|required|boolean',
+        ]);
+
+        $user = $request->user();
+        $user->update($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profil berhasil diperbarui.',
+            'data' => new UserResource($user),
+        ], 200);
+    }
 }

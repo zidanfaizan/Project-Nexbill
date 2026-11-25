@@ -6,15 +6,29 @@ import 'package:nexbill/core/theme/app_colors.dart';
 import 'package:nexbill/core/utils/currency_formatter.dart';
 import 'package:nexbill/core/utils/date_formatter.dart';
 import 'package:nexbill/features/auth/presentation/providers/auth_provider.dart';
+import 'package:nexbill/features/categories/presentation/providers/categories_provider.dart';
 import 'package:nexbill/features/dashboard/data/models/dashboard_models.dart';
 import 'package:nexbill/features/dashboard/presentation/providers/dashboard_provider.dart';
 import 'package:nexbill/features/notifications/presentation/providers/notifications_provider.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(categoriesProvider.notifier).loadCategories();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final dashboardState = ref.watch(dashboardProvider);
     final notifState = ref.watch(notificationsProvider);
@@ -93,7 +107,12 @@ class DashboardScreen extends ConsumerWidget {
       body: dashboardState.isLoading && summary == null
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
-              onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
+              onRefresh: () async {
+                await Future.wait([
+                  ref.read(dashboardProvider.notifier).refresh(),
+                  ref.read(categoriesProvider.notifier).loadCategories(),
+                ]);
+              },
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),

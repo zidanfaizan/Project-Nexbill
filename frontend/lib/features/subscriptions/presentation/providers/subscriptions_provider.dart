@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/notification_service.dart';
 import '../../data/models/subscription_model.dart';
 
 class SubscriptionsState {
@@ -51,6 +52,7 @@ class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
         final rawList = response.data['data'] as List? ?? [];
         final list = rawList.map((e) => SubscriptionModel.fromJson(e)).toList();
         state = state.copyWith(subscriptions: list, isLoading: false);
+        NotificationService().syncSubscriptionsReminders(list);
       }
     } catch (e) {
       state = state.copyWith(
@@ -108,6 +110,7 @@ class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
     try {
       final response = await _apiClient.dio.delete('/v1/subscriptions/$id');
       if (response.statusCode == 200) {
+        NotificationService().cancel(id);
         state = state.copyWith(
           subscriptions: state.subscriptions.where((s) => s.id != id).toList(),
         );

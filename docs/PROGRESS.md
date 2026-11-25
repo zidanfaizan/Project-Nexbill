@@ -13,7 +13,7 @@ Dokumen ini diperbarui secara berkala sebagai catatan kemajuan nyata (*real prog
 | **Phase 2** | Backend Foundation (Auth, Categories, Transactions, Policies) | **DONE** | 24 November 2026 |
 | **Phase 3** | Subscription Engine, Payment Execution, Dashboard API | **DONE** | 24 November 2026 |
 | **Phase 4** | Mobile UI Implementation & REST API Integration | **DONE** | 24 November 2026 |
-| **Phase 5** | Local Notifications, Rescheduling, Polish, Android Review | PENDING | - |
+| **Phase 5** | Local Notifications, Rescheduling, Polish, Android Review | **DONE** | 25 November 2026 |
 | **Phase 6** | Railway Deployment, Release Build APK, Final Academic Report| PENDING | - |
 
 ---
@@ -64,120 +64,75 @@ Dokumen ini diperbarui secara berkala sebagai catatan kemajuan nyata (*real prog
 ---
 
 ### Phase 4: Mobile UI Implementation & REST API Integration (Selesai)
-
-**Tanggal Selesai**: 24 November 2026
-
-#### Implementasi yang Diselesaikan
-
-1. **Core Infrastructure**:
-   - `ApiClient` (Dio singleton, auth Bearer interceptor, 401 auto-logout, error extractor).
-   - `TokenStorage` (FlutterSecureStorage wrapper).
-   - `CurrencyFormatter` & `DateFormatter` (locale `id_ID`).
-   - `AppConfig.apiBaseUrl` diperbaiki ke `http://10.0.2.2:8000/api` (tanpa `/v1` prefix agar provider path `/v1/...` tidak menghasilkan `/api/v1/v1/...`).
-   - `main.dart` diperbaiki: `await initializeDateFormatting('id_ID', null)` dijalankan sebelum `runApp()`.
-
-2. **Data Models** (Dart):
-   - `UserModel`, `CategoryModel`, `TransactionModel`, `SubscriptionModel`, `DashboardSummaryModel`, `ExpenseTrendModel`, `CategoryDistributionModel`, `NotificationModel`.
-
-3. **Riverpod State Providers**:
-   - `authProvider` (StateNotifier): `checkAuthStatus`, `login`, `register`, `logout`.
-   - `categoriesProvider`: `loadCategories`, `addCategory`, `deleteCategory`.
-   - `transactionsProvider`: `loadTransactions` (filter type/category/search), `addTransaction`, `deleteTransaction`.
-   - `subscriptionsProvider`: `loadSubscriptions`, `addSubscription`, `markAsPaid`, `deleteSubscription`, `totalMonthlyEstimatedCost`.
-   - `dashboardProvider`: `loadDashboard` (summary + 6-month trends + category distribution), `refresh()`.
-   - `notificationsProvider`: `loadNotifications`, `markAsRead`.
-
-4. **GoRouter Navigation**:
-   - Deklaratif auth guard (`/splash`, `/login`, `/register`, `/dashboard`, `/transactions`, `/subscriptions`, `/profile`, `/categories`, `/notifications`).
-   - `StatefulShellRoute.indexedStack` untuk tab Beranda/Transaksi/Langganan/Profil.
-
-5. **Layar & UI (Flutter)**:
-   - **SplashScreen**: Loading indicator saat `checkAuthStatus()`.
-   - **LoginScreen**: Validasi form, loading spinner, snackbar error.
-   - **RegisterScreen**: 4 field (nama, email, password, konfirmasi), validasi lengkap.
-   - **DashboardScreen**: Kartu saldo bersih, FL Chart bar chart 6-bulan, banner komitmen langganan, upcoming subscriptions, recent transactions, notifikasi bell badge.
-   - **TransactionsScreen**: Search bar, filter chips (Semua/Pengeluaran/Pemasukan), date-grouped list, bottom sheet tambah transaksi (toggle income/expense, Rupiah amount, kategori dropdown, date picker, payment method dropdown, notes), swipe/tap delete.
-   - **SubscriptionsScreen**: Kartu total komitmen, jumlah aktif, list dengan badge sisa hari, tombol "Sudah Dibayar" + konfirmasi dialog, add bottom sheet.
-   - **CategoriesScreen**: Tab Pemasukan/Pengeluaran, add bottom sheet (nama, warna, ikon), delete.
-   - **NotificationsScreen**: List reminder, mark as read.
-   - **ProfileScreen**: Info user, logout.
-
-6. **Build & Gradle**:
-   - `android/app/build.gradle.kts` ditambahkan `isCoreLibraryDesugaringEnabled = true` dan `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")` untuk kompatibilitas `flutter_local_notifications`.
-
-#### Perbaikan Bug Phase 4
-
-| # | Bug | Root Cause | Fix |
-|---|-----|-----------|-----|
-| 1 | `profile_screen.dart` import error | Relative path `../../auth/...` tidak valid | Ganti ke `package:nexbill/features/auth/...` |
-| 2 | `use_build_context_synchronously` warning | `context` dipakai setelah `await` tanpa `mounted` guard | Simpan `ScaffoldMessenger` sebelum `await`, tambah `mounted` check |
-| 3 | Unused imports `dashboard_screen.dart` | `subscription_model` & `transaction_model` import tidak terpakai | Hapus 2 baris import |
-| 4 | `LocaleDataException` di widget test | `initializeDateFormatting` belum dipanggil | Tambah `await initializeDateFormatting('id_ID')` di `main()` dan `setUpAll` test |
-| 5 | `gradle build` gagal | `flutter_local_notifications` butuh Java desugaring | Aktifkan `isCoreLibraryDesugaringEnabled` + tambah `desugar_jdk_libs` dependency |
-| 6 | API error `api/v1/v1/auth/login` | `apiBaseUrl` sudah mengandung `/v1` dan providers juga menambahkan `/v1/` | Perbaiki `apiBaseUrl` dari `.../api/v1` ke `.../api` |
-
-#### Hasil Verifikasi Emulator (Android 17 API 37, `Medium_Phone_API_37.0`)
-
-| Screen | Status | Keterangan |
-|--------|--------|-----------|
-| Login Screen | ✅ | UI render sempurna, validasi form berjalan |
-| Register Screen | ✅ | 4 field muncul, validasi error tampil merah |
-| Dashboard Screen | ✅ | Sukses login, dashboard dengan data live (Saldo Rp 0, 0 Aktif, 6-bulan chart) |
-| Transactions Screen | ✅ | Empty state "Belum ada transaksi ditemukan", filter chips, search bar |
-| Navigation Bar | ✅ | Beranda/Transaksi/Langganan/Profil tab berfungsi |
-
-#### Hasil Testing
-
-| Pengujian | Hasil |
-|-----------|-------|
-| `flutter analyze` | **No issues found** |
-| `flutter test` (widget tests) | **2/2 passed** |
-| `php artisan test` (backend) | **38/38 passed, 145 assertions** |
-| `flutter build apk --debug` | **Sukses** (`app-debug.apk`) |
-| Emulator install & launch | **Sukses** (login flow end-to-end berhasil) |
-
-#### File Utama yang Dimodifikasi/Dibuat
-
-```
-frontend/
-├── lib/main.dart                              (async + initializeDateFormatting)
-├── lib/core/config/app_config.dart            (apiBaseUrl fix: /api bukan /api/v1)
-├── lib/core/network/api_client.dart
-├── lib/core/storage/token_storage.dart
-├── lib/core/utils/currency_formatter.dart
-├── lib/core/utils/date_formatter.dart
-├── lib/core/routing/app_router.dart
-├── lib/features/auth/presentation/providers/auth_provider.dart
-├── lib/features/auth/presentation/screens/{splash,login,register}_screen.dart
-├── lib/features/dashboard/data/models/dashboard_models.dart
-├── lib/features/dashboard/presentation/providers/dashboard_provider.dart
-├── lib/features/dashboard/presentation/screens/dashboard_screen.dart
-├── lib/features/transactions/data/models/transaction_model.dart
-├── lib/features/transactions/presentation/providers/transactions_provider.dart
-├── lib/features/transactions/presentation/screens/transactions_screen.dart
-├── lib/features/subscriptions/data/models/subscription_model.dart
-├── lib/features/subscriptions/presentation/providers/subscriptions_provider.dart
-├── lib/features/subscriptions/presentation/screens/subscriptions_screen.dart
-├── lib/features/categories/data/models/category_model.dart
-├── lib/features/categories/presentation/providers/categories_provider.dart
-├── lib/features/categories/presentation/screens/categories_screen.dart
-├── lib/features/notifications/data/models/notification_model.dart
-├── lib/features/notifications/presentation/providers/notifications_provider.dart
-├── lib/features/notifications/presentation/screens/notifications_screen.dart
-├── lib/features/profile/presentation/screens/profile_screen.dart
-├── android/app/build.gradle.kts              (coreLibraryDesugaring fix)
-└── test/widget_test.dart                      (FakeAuthNotifier + FakeDashboardNotifier)
-```
+* **Pekerjaan yang Diselesaikan**:
+  1. Core Infrastructure (`ApiClient` Dio singleton, `TokenStorage`, `CurrencyFormatter`, `DateFormatter`, `AppConfig`).
+  2. Riverpod State Providers & GoRouter declarative navigation.
+  3. Implementasi layar utama (`SplashScreen`, `LoginScreen`, `RegisterScreen`, `DashboardScreen`, `TransactionsScreen`, `SubscriptionsScreen`, `CategoriesScreen`, `NotificationsScreen`, `ProfileScreen`).
+  4. Build & Gradle coreLibraryDesugaring setup untuk Java 8+ APIs.
+* **Hasil Pengujian**: `flutter analyze`: No issues. `flutter test`: 2/2 passed. `php artisan test`: 38/38 passed.
 
 ---
 
-## Tahapan Berikutnya: Phase 5
+### Phase 5: Local Notifications, Rescheduling, Polish, & Android Review (Selesai)
 
-### Phase 5: Local Notifications & Polish
-- Implementasi scheduling notifikasi lokal Flutter (`flutter_local_notifications` + `timezone`) untuk pengingat jatuh tempo langganan.
-- Background refresh periodic subscriptions.
-- Polish UI: loading shimmer, pull-to-refresh, error retry.
-- Testing notifikasi pada emulator.
-- Git commit Phase 5.
+**Tanggal Selesai**: 25 November 2026
 
-> **CHECKPOINT**: Phase 4 selesai. Menunggu konfirmasi pengguna untuk memulai Phase 5.
+#### 1. Perbaikan Bug & UX Khusus
+- **Fix Logika Status Langganan**:
+  - *Sebelumnya*: Kartu langganan langsung menampilkan tombol hijau "Sudah Dibayar" sebelum pengguna mengeklik, sehingga membingungkan pengguna.
+  - *Perbaikan*: Sebelum dibayar, kartu menampilkan badge amber `[⚠ Belum Dibayar]` dan action button `[💳 Bayar Tagihan]`. Setelah dikonfirmasi via modal dialog, status berubah menjadi `[✔ Sudah Dibayar]` (hijau `#DCFCE7`) dan tombol menjadi `[✓ Lunas]` (non-aktif).
+- **Fix Kategori Dropdown pada Tambah Transaksi & Langganan**:
+  - Mengubah pemanggilan `ref.read` menjadi reactive `ref.watch(categoriesProvider)` via `Consumer` pada sheet tambah transaksi dan langganan.
+  - Memperbaiki pengiriman parameter `context` ke `ctx` dialog modal bottom sheet agar dialog pembuatan kategori baru tampil di layer terdepan.
+  - Menambahkan auto-fetch `categoriesProvider.loadCategories()` saat `DashboardScreen` diinisialisasi dan saat sheet tambah transaksi/langganan dibuka.
+
+#### 2. Layanan Notifikasi Lokal & Izin Android (`NotificationService`)
+- Implementasi singleton `NotificationService` menggunakan `flutter_local_notifications: ^19.5.0` dan `timezone: ^0.10.1`.
+- Inisialisasi timezone default `Asia/Jakarta` (`tz.getLocation('Asia/Jakarta')`).
+- Saluran notifikasi Android: `nexbill_reminders` (`Importance.max`, `Priority.high`, vibration & sound).
+- Dukungan izin sistem Android 13+ (API 33+) & Android 17 (API 37): `POST_NOTIFICATIONS` runtime prompt dan `SCHEDULE_EXACT_ALARM` / Alarms & Reminders permission.
+- Receiver deklaratif pada `AndroidManifest.xml`: `ScheduledNotificationReceiver` dan `ScheduledNotificationBootReceiver` untuk penjadwalan alarm pasca-reboot.
+- Sinkronisasi otomatis pengingat langganan (`syncSubscriptionsReminders`) pada setiap pembaruan daftar langganan dan pembatalan (`cancelAll`) saat logout.
+
+#### 3. Backend API Tambahan Phase 5
+- `PUT /v1/auth/profile`: Update profil pengguna (`name`, `currency`, `email_reminder_enabled`).
+- `PATCH /v1/notifications/read-all`: Menandai seluruh notifikasi pengingat yang belum dibaca menjadi sudah dibaca secara massal.
+
+#### 4. Pembaruan Layanan & Tampilan
+- **ProfileScreen**:
+  - Kartu Profil Pengguna dengan inisial avatar dinamis, email, mata uang, dan modal interaktif "Ubah Profil & Mata Uang".
+  - Kartu "Pengaturan Notifikasi & Pengingat": SwitchListTile Pengingat Email, tombol "Cek Izin" Sistem, tombol "Tes Sekarang" Notifikasi Lokal, dan tombol "Sinkronkan" Jadwal Pengingat.
+  - Kartu "Fitur & Manajemen": Akses langsung ke Manajemen Kategori dan Pusat Notifikasi.
+  - Informasi Aplikasi dan tombol Logout dengan dialog konfirmasi.
+- **NotificationsScreen (Pusat Notifikasi)**:
+  - Filter chips "Semua" dan "Belum Dibaca" dengan badge counter dinamis.
+  - Kartu notifikasi tagihan jatuh tempo dengan indikator belum dibaca (blue dot) dan tombol tandai dibaca.
+  - Tombol aksi massal "Tandai Semua Dibaca" dan pemicu uji notifikasi status bar.
+- **Pull-to-Refresh & Konsistensi UI**:
+  - `RefreshIndicator` aktif di seluruh layar: Dashboard (dashboard data + categories), Transaksi (termasuk saat empty state), Langganan, dan Manajemen Kategori.
+  - Desain mematuhi aturan anti-slop pada `docs/DESIGN_SYSTEM.md`: radius kartu 12dp, warna primer `#2563EB`, background `#F8FAFC`, surface `#FFFFFF`.
+
+#### 5. Hasil Pengujian & Verifikasi
+
+| Pengujian | Status | Rincian |
+| :--- | :---: | :--- |
+| `flutter analyze` | ✅ **PASS** | 0 issues found |
+| `flutter test` | ✅ **PASS** | 2/2 tests passed (widget tests) |
+| `php artisan test` | ✅ **PASS** | 38/38 tests passed, 145 assertions, 0 failures |
+| Android Runtime Permissions | ✅ **PASS** | Pop-up izin "Allow NexBill to send notifications?" dan "Alarms & Reminders" berhasil |
+| Local Notification Test | ✅ **PASS** | Heads-up banner status bar `🔔 Uji Notifikasi NexBill` tampil real-time |
+| Subscription Payment UX | ✅ **PASS** | Status `Belum Dibayar` berubah menjadi `Sudah Dibayar` / `Lunas` setelah klik |
+| Category Dropdown & Quick Add | ✅ **PASS** | Kategori termuat otomatis dan dapat ditambah dinamis |
+
+---
+
+## Tahapan Berikutnya: Phase 6
+
+### Phase 6: Railway Deployment & Production Release
+- Konfigurasi Railway environment untuk Laravel backend & MySQL production.
+- Menjalankan migrasi database dan database seeder di production.
+- Konfigurasi URL API production di `AppConfig` Flutter.
+- Generate Release APK (`flutter build apk --release`).
+- Penyusunan Laporan Akhir Tugas Besar Pemrograman Lanjut.
+
+> **CHECKPOINT**: Phase 5 selesai dan terverifikasi penuh pada Android Emulator. Menunggu konfirmasi pengguna sebelum memulai Phase 6.

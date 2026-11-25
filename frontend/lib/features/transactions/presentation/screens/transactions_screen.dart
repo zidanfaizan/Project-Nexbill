@@ -79,6 +79,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   void _showAddTransactionSheet(BuildContext context) {
+    ref.read(categoriesProvider.notifier).loadCategories();
     final amountController = TextEditingController();
     final descController = TextEditingController();
     final notesController = TextEditingController();
@@ -199,85 +200,104 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    // Kategori Header & Dropdown
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Kategori',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-                        ),
-                        TextButton.icon(
-                          style: TextButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                          ),
-                          icon: const Icon(Icons.add, size: 16),
-                          label: const Text('Kategori Baru', style: TextStyle(fontSize: 12)),
-                          onPressed: () {
-                            _showQuickAddCategoryDialog(context, selectedType, (newId) {
-                              setSheetState(() {
-                                selectedCategoryId = newId;
-                              });
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    if (activeCats.isEmpty)
-                      InkWell(
-                        onTap: () {
-                          _showQuickAddCategoryDialog(context, selectedType, (newId) {
-                            setSheetState(() {
-                              selectedCategoryId = newId;
-                            });
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(10),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.add_circle_outline, size: 18, color: AppColors.primary),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Belum ada kategori ${selectedType == 'expense' ? 'pengeluaran' : 'pemasukan'}. Klik untuk tambah.',
-                                  style: const TextStyle(fontSize: 13, color: AppColors.primary),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    else
-                      DropdownButtonFormField<int>(
-                        value: selectedCategoryId,
-                        decoration: const InputDecoration(
-                          hintText: 'Pilih kategori',
-                        ),
-                        items: activeCats.map((cat) {
-                          return DropdownMenuItem<int>(
-                            value: cat.id,
-                            child: Row(
+                    // Kategori Header & Selector
+                    Consumer(
+                      builder: (bCtx, watchRef, _) {
+                        final catsList = watchRef.watch(categoriesProvider).categories;
+                        final activeCats = catsList.where((c) => c.type == selectedType).toList();
+                        if (selectedCategoryId == null || !activeCats.any((c) => c.id == selectedCategoryId)) {
+                          if (activeCats.isNotEmpty) {
+                            selectedCategoryId = activeCats.first.id;
+                          } else {
+                            selectedCategoryId = null;
+                          }
+                        }
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Icon(cat.iconData, color: cat.parsedColor, size: 18),
-                                const SizedBox(width: 8),
-                                Text(cat.name),
+                                const Text(
+                                  'Kategori',
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                                ),
+                                TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                  icon: const Icon(Icons.add, size: 16),
+                                  label: const Text('Kategori Baru', style: TextStyle(fontSize: 12)),
+                                  onPressed: () {
+                                    _showQuickAddCategoryDialog(ctx, selectedType, (newId) {
+                                      setSheetState(() {
+                                        selectedCategoryId = newId;
+                                      });
+                                    });
+                                  },
+                                ),
                               ],
                             ),
-                          );
-                        }).toList(),
-                        onChanged: (val) {
-                          setSheetState(() => selectedCategoryId = val);
-                        },
-                      ),
+                            const SizedBox(height: 6),
+                            if (activeCats.isEmpty)
+                              InkWell(
+                                onTap: () {
+                                  _showQuickAddCategoryDialog(ctx, selectedType, (newId) {
+                                    setSheetState(() {
+                                      selectedCategoryId = newId;
+                                    });
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.background,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.add_circle_outline, size: 18, color: AppColors.primary),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          'Belum ada kategori ${selectedType == 'expense' ? 'pengeluaran' : 'pemasukan'}. Klik untuk tambah.',
+                                          style: const TextStyle(fontSize: 13, color: AppColors.primary),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else
+                              DropdownButtonFormField<int>(
+                                value: selectedCategoryId,
+                                decoration: const InputDecoration(
+                                  hintText: 'Pilih kategori',
+                                ),
+                                items: activeCats.map((cat) {
+                                  return DropdownMenuItem<int>(
+                                    value: cat.id,
+                                    child: Row(
+                                      children: [
+                                        Icon(cat.iconData, color: cat.parsedColor, size: 18),
+                                        const SizedBox(width: 8),
+                                        Text(cat.name),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (val) {
+                                  setSheetState(() => selectedCategoryId = val);
+                                },
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                     const SizedBox(height: 14),
                     // Date & Payment Method row
                     Row(
@@ -458,22 +478,30 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 : RefreshIndicator(
                     onRefresh: () => ref.read(transactionsProvider.notifier).loadTransactions(),
                     child: state.transactions.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.receipt_long_outlined, size: 64, color: AppColors.textMuted.withValues(alpha: 0.5)),
-                                const SizedBox(height: 16),
-                                const Text(
-                                  'Belum ada transaksi ditemukan',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ? LayoutBuilder(
+                            builder: (context, constraints) => SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                                child: Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.receipt_long_outlined, size: 64, color: AppColors.textMuted.withValues(alpha: 0.5)),
+                                      const SizedBox(height: 16),
+                                      const Text(
+                                        'Belum ada transaksi ditemukan',
+                                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      const Text(
+                                        'Tekan tombol + di bawah untuk mencatat transaksi baru.',
+                                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(height: 6),
-                                const Text(
-                                  'Tekan tombol + di bawah untuk mencatat transaksi baru.',
-                                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                                ),
-                              ],
+                              ),
                             ),
                           )
                         : ListView.separated(

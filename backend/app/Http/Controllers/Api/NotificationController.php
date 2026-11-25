@@ -46,4 +46,21 @@ class NotificationController extends Controller
             'data' => new ReminderResource($notification->load('subscription')),
         ], 200);
     }
+
+    /**
+     * Menandai semua notifikasi pengguna sebagai telah dibaca.
+     */
+    public function markAllAsRead(Request $request): JsonResponse
+    {
+        $userId = $request->user()->id;
+
+        Reminder::whereHas('subscription', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
+        })->whereNull('read_at')->update(['read_at' => now()]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Semua notifikasi ditandai telah dibaca.',
+        ], 200);
+    }
 }

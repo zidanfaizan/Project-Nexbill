@@ -17,6 +17,8 @@ class SubscriptionsScreen extends ConsumerStatefulWidget {
 }
 
 class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
+  final Set<int> _paidSubscriptionIds = {};
+
   @override
   void initState() {
     super.initState();
@@ -72,6 +74,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   }
 
   void _showAddSubscriptionSheet(BuildContext context) {
+    ref.read(categoriesProvider.notifier).loadCategories();
     final nameController = TextEditingController();
     final costController = TextEditingController();
     final notesController = TextEditingController();
@@ -184,7 +187,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                           icon: const Icon(Icons.add, size: 16),
                           label: const Text('Kategori Baru', style: TextStyle(fontSize: 12)),
                           onPressed: () {
-                            _showQuickAddCategoryDialog(context, (newId) {
+                            _showQuickAddCategoryDialog(ctx, (newId) {
                               setSheetState(() {
                                 selectedCategoryId = newId;
                               });
@@ -194,9 +197,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Builder(
-                      builder: (bCtx) {
-                        final expenseCats = ref.read(categoriesProvider).expenseCategories;
+                    Consumer(
+                      builder: (bCtx, watchRef, _) {
+                        final expenseCats = watchRef.watch(categoriesProvider).expenseCategories;
                         if (selectedCategoryId == null || !expenseCats.any((c) => c.id == selectedCategoryId)) {
                           if (expenseCats.isNotEmpty) {
                             selectedCategoryId = expenseCats.first.id;
@@ -208,7 +211,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                         if (expenseCats.isEmpty) {
                           return InkWell(
                             onTap: () {
-                              _showQuickAddCategoryDialog(context, (newId) {
+                              _showQuickAddCategoryDialog(ctx, (newId) {
                                 setSheetState(() {
                                   selectedCategoryId = newId;
                                 });
@@ -403,9 +406,12 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     if (!mounted) return;
 
     if (success) {
+      setState(() {
+        _paidSubscriptionIds.add(sub.id);
+      });
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Pembayaran "${sub.name}" berhasil dicatat!'),
+          content: Text('Pembayaran "${sub.name}" berhasil dicatat! Status tagihan diperbarui.'),
           backgroundColor: AppColors.income,
         ),
       );
@@ -523,6 +529,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                           final sub = state.subscriptions[index];
                           final days = sub.daysRemaining;
                           final isUrgent = days != null && days <= 3;
+                          final isPaid = _paidSubscriptionIds.contains(sub.id);
 
                           return Card(
                             child: Padding(
@@ -565,21 +572,52 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                           ],
                                         ),
                                       ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: isUrgent ? AppColors.warningBackground : AppColors.background,
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(color: isUrgent ? AppColors.warning : AppColors.border),
-                                        ),
-                                        child: Text(
-                                          days != null ? (days <= 0 ? 'Hari ini!' : '$days hari lagi') : '-',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: isUrgent ? AppColors.warning : AppColors.textSecondary,
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: isPaid
+                                                  ? const Color(0xFFDCFCE7)
+                                                  : (isUrgent ? AppColors.warningBackground : const Color(0xFFFEF3C7)),
+                                              borderRadius: BorderRadius.circular(6),
+                                              border: Border.all(
+                                                color: isPaid
+                                                    ? const Color(0xFF16A34A)
+                                                    : (isUrgent ? AppColors.warning : const Color(0xFFF59E0B)),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  isPaid ? Icons.check_circle : (isUrgent ? Icons.warning_amber_rounded : Icons.schedule),
+                                                  size: 11,
+                                                  color: isPaid ? const Color(0xFF16A34A) : (isUrgent ? AppColors.warning : const Color(0xFFD97706)),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  isPaid ? 'Sudah Dibayar' : 'Belum Dibayar',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: isPaid ? const Color(0xFF16A34A) : (isUrgent ? AppColors.warning : const Color(0xFFD97706)),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            days != null ? (days <= 0 ? 'Tempo hari ini!' : '$days hari lagi') : '-',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: isUrgent ? AppColors.warning : AppColors.textSecondary,
+                                              fontWeight: isUrgent ? FontWeight.bold : FontWeight.normal,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -601,16 +639,30 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                       ),
                                       Row(
                                         children: [
-                                          ElevatedButton.icon(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppColors.income,
-                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                              textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                          if (isPaid)
+                                            OutlinedButton.icon(
+                                              style: OutlinedButton.styleFrom(
+                                                foregroundColor: AppColors.income,
+                                                side: const BorderSide(color: AppColors.income),
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                              ),
+                                              icon: const Icon(Icons.check, size: 14),
+                                              label: const Text('Lunas'),
+                                              onPressed: null,
+                                            )
+                                          else
+                                            ElevatedButton.icon(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: AppColors.primary,
+                                                foregroundColor: Colors.white,
+                                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                                textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                              ),
+                                              icon: const Icon(Icons.payment, size: 14),
+                                              label: const Text('Bayar Tagihan'),
+                                              onPressed: () => _handlePaySubscription(sub),
                                             ),
-                                            icon: const Icon(Icons.check, size: 14),
-                                            label: const Text('Sudah Dibayar'),
-                                            onPressed: () => _handlePaySubscription(sub),
-                                          ),
                                           const SizedBox(width: 4),
                                           IconButton(
                                             icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.textMuted),

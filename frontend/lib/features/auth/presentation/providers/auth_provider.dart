@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/notification_service.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../data/models/user_model.dart';
 
@@ -145,12 +146,37 @@ class AuthNotifier extends StateNotifier<AuthState> {
     return false;
   }
 
+  /// Memperbarui profil dan preferensi pengguna
+  Future<bool> updateProfile({
+    String? name,
+    String? currency,
+    bool? emailReminderEnabled,
+  }) async {
+    try {
+      final payload = <String, dynamic>{};
+      if (name != null) payload['name'] = name.trim();
+      if (currency != null) payload['currency'] = currency;
+      if (emailReminderEnabled != null) payload['email_reminder_enabled'] = emailReminderEnabled;
+
+      final response = await _apiClient.dio.put('/v1/auth/profile', data: payload);
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final updatedUser = UserModel.fromJson(response.data['data']);
+        state = state.copyWith(user: updatedUser);
+        return true;
+      }
+    } catch (e) {
+      state = state.copyWith(errorMessage: ApiClient.extractErrorMessage(e));
+    }
+    return false;
+  }
+
   /// Logout dan hapus token
   Future<void> logout() async {
     try {
       await _apiClient.dio.post('/v1/auth/logout');
     } catch (_) {}
 
+    await NotificationService().cancelAll();
     await TokenStorage.clearToken();
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
