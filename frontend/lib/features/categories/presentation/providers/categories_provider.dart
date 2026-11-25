@@ -56,7 +56,7 @@ class CategoriesNotifier extends StateNotifier<CategoriesState> {
     }
   }
 
-  Future<bool> addCategory({
+  Future<CategoryModel?> addCategory({
     required String name,
     required String type,
     String icon = 'folder',
@@ -73,10 +73,10 @@ class CategoriesNotifier extends StateNotifier<CategoriesState> {
       if (response.statusCode == 201 && response.data['success'] == true) {
         final newCategory = CategoryModel.fromJson(response.data['data']);
         state = state.copyWith(categories: [...state.categories, newCategory]);
-        return true;
+        return newCategory;
       }
     } catch (_) {}
-    return false;
+    return null;
   }
 
   Future<bool> deleteCategory(int id) async {

@@ -17,6 +17,60 @@ class SubscriptionsScreen extends ConsumerStatefulWidget {
 }
 
 class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(subscriptionsProvider.notifier).loadSubscriptions();
+      ref.read(categoriesProvider.notifier).loadCategories();
+    });
+  }
+
+  void _showQuickAddCategoryDialog(
+    BuildContext context,
+    void Function(int newCategoryId) onCreated,
+  ) {
+    final nameController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (dlgCtx) => AlertDialog(
+        title: const Text('Tambah Kategori Pengeluaran'),
+        content: TextField(
+          controller: nameController,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Nama Kategori',
+            hintText: 'Misal: Streaming, SaaS, Cloud',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dlgCtx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final name = nameController.text.trim();
+              if (name.isEmpty) return;
+              final nav = Navigator.of(dlgCtx);
+              final newCat = await ref.read(categoriesProvider.notifier).addCategory(
+                    name: name,
+                    type: 'expense',
+                    icon: 'subscriptions',
+                    color: '#2563EB',
+                  );
+              if (newCat != null) {
+                nav.pop();
+                onCreated(newCat.id);
+              }
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showAddSubscriptionSheet(BuildContext context) {
     final nameController = TextEditingController();
     final costController = TextEditingController();
@@ -28,9 +82,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     DateTime nextBillingDate = DateTime.now().add(const Duration(days: 30));
     int reminderDays = 3;
 
-    final expenseCategories = ref.read(categoriesProvider).expenseCategories;
-    if (expenseCategories.isNotEmpty) {
-      selectedCategoryId = expenseCategories.first.id;
+    final initialCats = ref.read(categoriesProvider).expenseCategories;
+    if (initialCats.isNotEmpty) {
+      selectedCategoryId = initialCats.first.id;
     }
 
     showModalBottomSheet(
@@ -114,16 +168,96 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                       },
                     ),
                     const SizedBox(height: 14),
-                    DropdownButtonFormField<int>(
-                      value: selectedCategoryId,
-                      decoration: const InputDecoration(labelText: 'Kategori Pengeluaran'),
-                      items: expenseCategories.map((c) {
-                        return DropdownMenuItem<int>(
-                          value: c.id,
-                          child: Text(c.name),
+                    // Kategori Header & Dropdown
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Kategori Pengeluaran',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                        ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                          ),
+                          icon: const Icon(Icons.add, size: 16),
+                          label: const Text('Kategori Baru', style: TextStyle(fontSize: 12)),
+                          onPressed: () {
+                            _showQuickAddCategoryDialog(context, (newId) {
+                              setSheetState(() {
+                                selectedCategoryId = newId;
+                              });
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Builder(
+                      builder: (bCtx) {
+                        final expenseCats = ref.read(categoriesProvider).expenseCategories;
+                        if (selectedCategoryId == null || !expenseCats.any((c) => c.id == selectedCategoryId)) {
+                          if (expenseCats.isNotEmpty) {
+                            selectedCategoryId = expenseCats.first.id;
+                          } else {
+                            selectedCategoryId = null;
+                          }
+                        }
+
+                        if (expenseCats.isEmpty) {
+                          return InkWell(
+                            onTap: () {
+                              _showQuickAddCategoryDialog(context, (newId) {
+                                setSheetState(() {
+                                  selectedCategoryId = newId;
+                                });
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: AppColors.background,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: const Row(
+                                children: [
+                                  Icon(Icons.add_circle_outline, size: 18, color: AppColors.primary),
+                                  SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Belum ada kategori pengeluaran. Klik untuk tambah.',
+                                      style: TextStyle(fontSize: 13, color: AppColors.primary),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+
+                        return DropdownButtonFormField<int>(
+                          value: selectedCategoryId,
+                          decoration: const InputDecoration(
+                            hintText: 'Pilih kategori',
+                          ),
+                          items: expenseCats.map((c) {
+                            return DropdownMenuItem<int>(
+                              value: c.id,
+                              child: Row(
+                                children: [
+                                  Icon(c.iconData, color: c.parsedColor, size: 18),
+                                  const SizedBox(width: 8),
+                                  Text(c.name),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (val) => setSheetState(() => selectedCategoryId = val),
                         );
-                      }).toList(),
-                      onChanged: (val) => setSheetState(() => selectedCategoryId = val),
+                      },
                     ),
                     const SizedBox(height: 14),
                     Row(

@@ -18,9 +18,64 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   final _searchController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(transactionsProvider.notifier).loadTransactions();
+      ref.read(categoriesProvider.notifier).loadCategories();
+    });
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _showQuickAddCategoryDialog(
+    BuildContext context,
+    String defaultType,
+    void Function(int newCategoryId) onCreated,
+  ) {
+    final nameController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (dlgCtx) => AlertDialog(
+        title: Text('Tambah Kategori ${defaultType == 'expense' ? 'Pengeluaran' : 'Pemasukan'}'),
+        content: TextField(
+          controller: nameController,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: 'Nama Kategori',
+            hintText: defaultType == 'expense' ? 'Misal: Kopi, Laundry, Pulsa' : 'Misal: Bonus, Dividen, Hadiah',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dlgCtx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final name = nameController.text.trim();
+              if (name.isEmpty) return;
+              final nav = Navigator.of(dlgCtx);
+              final newCat = await ref.read(categoriesProvider.notifier).addCategory(
+                    name: name,
+                    type: defaultType,
+                    icon: defaultType == 'expense' ? 'shopping_bag' : 'payments',
+                    color: defaultType == 'expense' ? '#DC2626' : '#16A34A',
+                  );
+              if (newCat != null) {
+                nav.pop();
+                onCreated(newCat.id);
+              }
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showAddTransactionSheet(BuildContext context) {
@@ -33,10 +88,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     DateTime selectedDate = DateTime.now();
     String selectedPaymentMethod = 'Cash';
 
-    final categories = ref.read(categoriesProvider).categories;
-    final filteredCategories = categories.where((c) => c.type == selectedType).toList();
-    if (filteredCategories.isNotEmpty) {
-      selectedCategoryId = filteredCategories.first.id;
+    final initialCats = ref.read(categoriesProvider).categories.where((c) => c.type == selectedType).toList();
+    if (initialCats.isNotEmpty) {
+      selectedCategoryId = initialCats.first.id;
     }
 
     showModalBottomSheet(
@@ -49,10 +103,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
-            final activeCats = categories.where((c) => c.type == selectedType).toList();
+            final activeCats = ref.read(categoriesProvider).categories.where((c) => c.type == selectedType).toList();
             if (selectedCategoryId == null || !activeCats.any((c) => c.id == selectedCategoryId)) {
               if (activeCats.isNotEmpty) {
                 selectedCategoryId = activeCats.first.id;
+              } else {
+                selectedCategoryId = null;
               }
             }
 
@@ -143,26 +199,85 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    // Kategori Dropdown
-                    DropdownButtonFormField<int>(
-                      value: selectedCategoryId,
-                      decoration: const InputDecoration(labelText: 'Kategori'),
-                      items: activeCats.map((cat) {
-                        return DropdownMenuItem<int>(
-                          value: cat.id,
+                    // Kategori Header & Dropdown
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Kategori',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                        ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                          ),
+                          icon: const Icon(Icons.add, size: 16),
+                          label: const Text('Kategori Baru', style: TextStyle(fontSize: 12)),
+                          onPressed: () {
+                            _showQuickAddCategoryDialog(context, selectedType, (newId) {
+                              setSheetState(() {
+                                selectedCategoryId = newId;
+                              });
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    if (activeCats.isEmpty)
+                      InkWell(
+                        onTap: () {
+                          _showQuickAddCategoryDialog(context, selectedType, (newId) {
+                            setSheetState(() {
+                              selectedCategoryId = newId;
+                            });
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.border),
+                          ),
                           child: Row(
                             children: [
-                              Icon(cat.iconData, color: cat.parsedColor, size: 18),
+                              const Icon(Icons.add_circle_outline, size: 18, color: AppColors.primary),
                               const SizedBox(width: 8),
-                              Text(cat.name),
+                              Expanded(
+                                child: Text(
+                                  'Belum ada kategori ${selectedType == 'expense' ? 'pengeluaran' : 'pemasukan'}. Klik untuk tambah.',
+                                  style: const TextStyle(fontSize: 13, color: AppColors.primary),
+                                ),
+                              ),
                             ],
                           ),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        setSheetState(() => selectedCategoryId = val);
-                      },
-                    ),
+                        ),
+                      )
+                    else
+                      DropdownButtonFormField<int>(
+                        value: selectedCategoryId,
+                        decoration: const InputDecoration(
+                          hintText: 'Pilih kategori',
+                        ),
+                        items: activeCats.map((cat) {
+                          return DropdownMenuItem<int>(
+                            value: cat.id,
+                            child: Row(
+                              children: [
+                                Icon(cat.iconData, color: cat.parsedColor, size: 18),
+                                const SizedBox(width: 8),
+                                Text(cat.name),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          setSheetState(() => selectedCategoryId = val);
+                        },
+                      ),
                     const SizedBox(height: 14),
                     // Date & Payment Method row
                     Row(

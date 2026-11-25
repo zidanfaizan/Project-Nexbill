@@ -104,13 +104,13 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
                     onPressed: () async {
                       if (nameController.text.trim().isEmpty) return;
                       final nav = Navigator.of(ctx);
-                      final success = await ref.read(categoriesProvider.notifier).addCategory(
+                      final newCat = await ref.read(categoriesProvider.notifier).addCategory(
                             name: nameController.text.trim(),
                             type: selectedType,
                             icon: selectedIcon,
                             color: selectedColor,
                           );
-                      if (success) {
+                      if (newCat != null) {
                         nav.pop();
                       }
                     },

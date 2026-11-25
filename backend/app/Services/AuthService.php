@@ -72,6 +72,19 @@ class AuthService
             ]);
         }
 
+        // Auto-seed default categories if user has none
+        if (Category::where('user_id', $user->id)->count() === 0) {
+            foreach ($this->defaultCategories as $categoryData) {
+                Category::create([
+                    'user_id' => $user->id,
+                    'name' => $categoryData['name'],
+                    'type' => $categoryData['type'],
+                    'icon' => $categoryData['icon'],
+                    'color' => $categoryData['color'],
+                ]);
+            }
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return [
