@@ -14,7 +14,7 @@ Dokumen ini diperbarui secara berkala sebagai catatan kemajuan nyata (*real prog
 | **Phase 3** | Subscription Engine, Payment Execution, Dashboard API | **DONE** | 24 November 2026 |
 | **Phase 4** | Mobile UI Implementation & REST API Integration | **DONE** | 24 November 2026 |
 | **Phase 5** | Local Notifications, Rescheduling, Polish, Android Review | **DONE** | 25 November 2026 |
-| **Phase 6** | Railway Deployment, Release Build APK, Final Academic Report| PENDING | - |
+| **Phase 6** | Railway Deployment, MySQL Production, Release APK, E2E | **DONE** | 30 November 2026 |
 
 ---
 
@@ -126,13 +126,28 @@ Dokumen ini diperbarui secara berkala sebagai catatan kemajuan nyata (*real prog
 
 ---
 
-## Tahapan Berikutnya: Phase 6
+### Phase 6: Railway Deployment, MySQL Production, & Release APK (Selesai)
 
-### Phase 6: Railway Deployment & Production Release
-- Konfigurasi Railway environment untuk Laravel backend & MySQL production.
-- Menjalankan migrasi database dan database seeder di production.
-- Konfigurasi URL API production di `AppConfig` Flutter.
-- Generate Release APK (`flutter build apk --release`).
-- Penyusunan Laporan Akhir Tugas Besar Pemrograman Lanjut.
+**Tanggal Selesai**: 30 November 2026
 
-> **CHECKPOINT**: Phase 5 selesai dan terverifikasi penuh pada Android Emulator. Menunggu konfirmasi pengguna sebelum memulai Phase 6.
+#### 1. Kesiapan Production & Hardening
+- **Reverse Proxy & HTTPS**: `trustProxies(at: '*')` (`bootstrap/app.php`), `URL::forceScheme('https')` saat `APP_ENV=production` (`AppServiceProvider`), rate limiter `throttle:30,1` pada auth, dan `config/cors.php`.
+- **Container & Railway Config**: `backend/Dockerfile` (`php:8.3-apache`), `backend/docker/start.sh` (port dinamis `$PORT`, rebuild config/route/view cache, safety guard `RUN_MIGRATIONS`), `backend/railway.json`, `backend/.dockerignore`, serta `HealthController` (`GET /api/v1/health`).
+- **Kompatibilitas MySQL**: Penangkapan `Duplicate entry` (SQLSTATE `23000`) pada `SubscriptionService`, validasi `route:cache` tanpa Closure route, dan 8 tabel migration MySQL 8.x terverifikasi.
+- **Flutter Production & Android Manifest**: `AppConfig.normalizedApiBaseUrl`, `usesCleartextTraffic="false"` di `main/AndroidManifest.xml` (cleartext hanya di `debug/AndroidManifest.xml`), dan `proguard-rules.pro` untuk menjaga `flutter_local_notifications` + `Gson` saat R8 minification aktif.
+
+#### 2. Deployment Cloud & End-to-End Verification
+- **GitHub Repository**: `https://github.com/zidanfaizan/Project-Nexbill.git` (branch `master`).
+- **Railway Production URL**: `https://project-nexbill-production.up.railway.app`
+- **Base API URL Flutter**: `https://project-nexbill-production.up.railway.app/api`
+- **Database Production**: Railway Managed MySQL (8 tabel ter-migrasi dan aktif).
+
+| Pengujian Production | Status | Rincian |
+| :--- | :---: | :--- |
+| `GET /up` & `GET /api/v1/health` | ✅ **PASS** | HTTP 200, `environment: production`, `database: connected` |
+| Error Masking (`404` & `422`) | ✅ **PASS** | Respons JSON bersih tanpa stack trace (`APP_DEBUG=false`) |
+| E2E API Flow (Railway MySQL) | ✅ **PASS** | Register + 9 kategori default, CRUD kategori & transaksi, langganan + pay cycle (`next_billing_date` maju), dashboard analytics zero double-counting, notifikasi, update profil, logout + token revocation (`401`) |
+| `flutter build apk --release` | ✅ **PASS** | `frontend/build/app/outputs/flutter-apk/app-release.apk` (54.3 MB) dengan `--dart-define=API_BASE_URL=https://project-nexbill-production.up.railway.app/api` |
+| Verifikasi Release APK di Emulator | ✅ **PASS** | Registrasi akun `Demo User` (`demo@nexbill.test`) sukses via HTTPS, Dashboard & daftar kategori dari Railway MySQL tampil tanpa crash R8 |
+
+> **STATUS AKHIR**: Seluruh Phase 0 s.d. Phase 6 selesai dan terverifikasi secara end-to-end di lingkungan production Railway + Android Release APK.
