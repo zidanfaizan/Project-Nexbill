@@ -13,7 +13,8 @@ class SubscriptionsScreen extends ConsumerStatefulWidget {
   const SubscriptionsScreen({super.key});
 
   @override
-  ConsumerState<SubscriptionsScreen> createState() => _SubscriptionsScreenState();
+  ConsumerState<SubscriptionsScreen> createState() =>
+      _SubscriptionsScreenState();
 }
 
 class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
@@ -55,7 +56,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
               final name = nameController.text.trim();
               if (name.isEmpty) return;
               final nav = Navigator.of(dlgCtx);
-              final newCat = await ref.read(categoriesProvider.notifier).addCategory(
+              final newCat = await ref
+                  .read(categoriesProvider.notifier)
+                  .addCategory(
                     name: name,
                     type: 'expense',
                     icon: 'subscriptions',
@@ -117,7 +120,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                       children: [
                         const Text(
                           'Tambah Langganan Digital',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -136,7 +142,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                     const SizedBox(height: 14),
                     TextField(
                       controller: costController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: const InputDecoration(
                         labelText: 'Biaya per Siklus (Rp)',
                         prefixText: 'Rp ',
@@ -146,25 +154,53 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
                       value: selectedCycle,
-                      decoration: const InputDecoration(labelText: 'Siklus Penagihan'),
+                      decoration: const InputDecoration(
+                        labelText: 'Siklus Penagihan',
+                      ),
                       items: const [
-                        DropdownMenuItem(value: 'weekly', child: Text('Mingguan (Weekly)')),
-                        DropdownMenuItem(value: 'monthly', child: Text('Bulanan (Monthly)')),
-                        DropdownMenuItem(value: 'quarterly', child: Text('3 Bulan (Quarterly)')),
-                        DropdownMenuItem(value: 'yearly', child: Text('Tahunan (Yearly)')),
+                        DropdownMenuItem(
+                          value: 'weekly',
+                          child: Text('Mingguan (Weekly)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'monthly',
+                          child: Text('Bulanan (Monthly)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'quarterly',
+                          child: Text('3 Bulan (Quarterly)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'yearly',
+                          child: Text('Tahunan (Yearly)'),
+                        ),
                       ],
                       onChanged: (val) {
                         if (val != null) {
                           setSheetState(() {
                             selectedCycle = val;
                             if (val == 'weekly') {
-                              nextBillingDate = startDate.add(const Duration(days: 7));
+                              nextBillingDate = startDate.add(
+                                const Duration(days: 7),
+                              );
                             } else if (val == 'monthly') {
-                              nextBillingDate = DateTime(startDate.year, startDate.month + 1, startDate.day);
+                              nextBillingDate = DateTime(
+                                startDate.year,
+                                startDate.month + 1,
+                                startDate.day,
+                              );
                             } else if (val == 'quarterly') {
-                              nextBillingDate = DateTime(startDate.year, startDate.month + 3, startDate.day);
+                              nextBillingDate = DateTime(
+                                startDate.year,
+                                startDate.month + 3,
+                                startDate.day,
+                              );
                             } else if (val == 'yearly') {
-                              nextBillingDate = DateTime(startDate.year + 1, startDate.month, startDate.day);
+                              nextBillingDate = DateTime(
+                                startDate.year + 1,
+                                startDate.month,
+                                startDate.day,
+                              );
                             }
                           });
                         }
@@ -177,7 +213,11 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                       children: [
                         const Text(
                           'Kategori Pengeluaran',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         TextButton.icon(
                           style: TextButton.styleFrom(
@@ -185,7 +225,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                             padding: EdgeInsets.zero,
                           ),
                           icon: const Icon(Icons.add, size: 16),
-                          label: const Text('Kategori Baru', style: TextStyle(fontSize: 12)),
+                          label: const Text(
+                            'Kategori Baru',
+                            style: TextStyle(fontSize: 12),
+                          ),
                           onPressed: () {
                             _showQuickAddCategoryDialog(ctx, (newId) {
                               setSheetState(() {
@@ -199,8 +242,13 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                     const SizedBox(height: 6),
                     Consumer(
                       builder: (bCtx, watchRef, _) {
-                        final expenseCats = watchRef.watch(categoriesProvider).expenseCategories;
-                        if (selectedCategoryId == null || !expenseCats.any((c) => c.id == selectedCategoryId)) {
+                        final expenseCats = watchRef
+                            .watch(categoriesProvider)
+                            .expenseCategories;
+                        if (selectedCategoryId == null ||
+                            !expenseCats.any(
+                              (c) => c.id == selectedCategoryId,
+                            )) {
                           if (expenseCats.isNotEmpty) {
                             selectedCategoryId = expenseCats.first.id;
                           } else {
@@ -219,7 +267,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                             },
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.background,
                                 borderRadius: BorderRadius.circular(10),
@@ -227,12 +278,19 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                               ),
                               child: const Row(
                                 children: [
-                                  Icon(Icons.add_circle_outline, size: 18, color: AppColors.primary),
+                                  Icon(
+                                    Icons.add_circle_outline,
+                                    size: 18,
+                                    color: AppColors.primary,
+                                  ),
                                   SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       'Belum ada kategori pengeluaran. Klik untuk tambah.',
-                                      style: TextStyle(fontSize: 13, color: AppColors.primary),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: AppColors.primary,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -251,14 +309,19 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                               value: c.id,
                               child: Row(
                                 children: [
-                                  Icon(c.iconData, color: c.parsedColor, size: 18),
+                                  Icon(
+                                    c.iconData,
+                                    color: c.parsedColor,
+                                    size: 18,
+                                  ),
                                   const SizedBox(width: 8),
                                   Text(c.name),
                                 ],
                               ),
                             );
                           }).toList(),
-                          onChanged: (val) => setSheetState(() => selectedCategoryId = val),
+                          onChanged: (val) =>
+                              setSheetState(() => selectedCategoryId = val),
                         );
                       },
                     ),
@@ -268,7 +331,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                         Expanded(
                           child: OutlinedButton.icon(
                             icon: const Icon(Icons.event, size: 16),
-                            label: Text('Mulai: ${DateFormatter.formatShort(startDate)}'),
+                            label: Text(
+                              'Mulai: ${DateFormatter.formatShort(startDate)}',
+                            ),
                             onPressed: () async {
                               final picked = await showDatePicker(
                                 context: ctx,
@@ -286,7 +351,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                         Expanded(
                           child: OutlinedButton.icon(
                             icon: const Icon(Icons.alarm, size: 16),
-                            label: Text('Tempo: ${DateFormatter.formatShort(nextBillingDate)}'),
+                            label: Text(
+                              'Tempo: ${DateFormatter.formatShort(nextBillingDate)}',
+                            ),
                             onPressed: () async {
                               final picked = await showDatePicker(
                                 context: ctx,
@@ -305,15 +372,32 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                     const SizedBox(height: 14),
                     DropdownButtonFormField<int>(
                       value: reminderDays,
-                      decoration: const InputDecoration(labelText: 'Pengingat Otomatis'),
+                      decoration: const InputDecoration(
+                        labelText: 'Pengingat Otomatis',
+                      ),
                       items: const [
-                        DropdownMenuItem(value: 0, child: Text('Pada hari jatuh tempo (H-0)')),
-                        DropdownMenuItem(value: 1, child: Text('1 hari sebelumnya (H-1)')),
-                        DropdownMenuItem(value: 3, child: Text('3 hari sebelumnya (H-3)')),
-                        DropdownMenuItem(value: 7, child: Text('7 hari sebelumnya (H-7)')),
+                        DropdownMenuItem(
+                          value: 0,
+                          child: Text('Pada hari jatuh tempo (H-0)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 1,
+                          child: Text('1 hari sebelumnya (H-1)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 3,
+                          child: Text('3 hari sebelumnya (H-3)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 7,
+                          child: Text('7 hari sebelumnya (H-7)'),
+                        ),
                       ],
                       onChanged: (val) {
-                        if (val != null) setSheetState(() => reminderDays = val);
+                        if (val != null)
+                          if (val != null) {
+                            setSheetState(() => reminderDays = val);
+                          }
                       },
                     ),
                     const SizedBox(height: 14),
@@ -327,38 +411,56 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: () async {
-                        final rawCost = costController.text.replaceAll(RegExp(r'[^0-9.]'), '');
+                        final rawCost = costController.text.replaceAll(
+                          RegExp(r'[^0-9.]'),
+                          '',
+                        );
                         final cost = double.tryParse(rawCost);
 
                         if (nameController.text.trim().isEmpty) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(content: Text('Nama layanan wajib diisi.')),
+                            const SnackBar(
+                              content: Text('Nama layanan wajib diisi.'),
+                            ),
                           );
                           return;
                         }
 
                         if (cost == null || cost <= 0) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(content: Text('Biaya langganan harus lebih dari 0.')),
+                            const SnackBar(
+                              content: Text(
+                                'Biaya langganan harus lebih dari 0.',
+                              ),
+                            ),
                           );
                           return;
                         }
 
                         if (selectedCategoryId == null) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(content: Text('Pilih kategori pengeluaran.')),
+                            const SnackBar(
+                              content: Text('Pilih kategori pengeluaran.'),
+                            ),
                           );
                           return;
                         }
 
                         final nav = Navigator.of(ctx);
-                        final success = await ref.read(subscriptionsProvider.notifier).addSubscription(
+                        final success = await ref
+                            .read(subscriptionsProvider.notifier)
+                            .addSubscription(
                               categoryId: selectedCategoryId!,
                               name: nameController.text.trim(),
                               cost: cost,
                               billingCycle: selectedCycle,
-                              startDate: startDate.toIso8601String().substring(0, 10),
-                              nextBillingDate: nextBillingDate.toIso8601String().substring(0, 10),
+                              startDate: startDate.toIso8601String().substring(
+                                0,
+                                10,
+                              ),
+                              nextBillingDate: nextBillingDate
+                                  .toIso8601String()
+                                  .substring(0, 10),
                               reminderDaysBefore: reminderDays,
                               notes: notesController.text.trim(),
                             );
@@ -390,7 +492,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           'Langganan "${sub.name}" sebesar ${CurrencyFormatter.format(sub.cost)} untuk siklus jatuh tempo ${DateFormatter.formatString(sub.nextBillingDate)} akan dicatat sebagai pengeluaran riil.\n\nTanggal jatuh tempo berikutnya akan dimajukan secara otomatis.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.income),
             onPressed: () => Navigator.pop(ctx, true),
@@ -402,7 +507,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
 
     if (confirm != true || !mounted) return;
 
-    final success = await ref.read(subscriptionsProvider.notifier).markAsPaid(sub.id);
+    final success = await ref
+        .read(subscriptionsProvider.notifier)
+        .markAsPaid(sub.id);
     if (!mounted) return;
 
     if (success) {
@@ -411,7 +518,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
       });
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Pembayaran "${sub.name}" berhasil dicatat! Status tagihan diperbarui.'),
+          content: Text(
+            'Pembayaran "${sub.name}" berhasil dicatat! Status tagihan diperbarui.',
+          ),
           backgroundColor: AppColors.income,
         ),
       );
@@ -419,7 +528,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
       ref.read(transactionsProvider.notifier).loadTransactions();
       ref.read(dashboardProvider.notifier).refresh();
     } else {
-      final error = ref.read(subscriptionsProvider).errorMessage ?? 'Gagal memproses pembayaran.';
+      final error =
+          ref.read(subscriptionsProvider).errorMessage ??
+          'Gagal memproses pembayaran.';
       messenger.showSnackBar(
         SnackBar(content: Text(error), backgroundColor: AppColors.expense),
       );
@@ -431,13 +542,12 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     final state = ref.watch(subscriptionsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Langganan Digital'),
-      ),
+      appBar: AppBar(title: const Text('Langganan Digital')),
       body: state.isLoading && state.subscriptions.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
-              onRefresh: () => ref.read(subscriptionsProvider.notifier).loadSubscriptions(),
+              onRefresh: () =>
+                  ref.read(subscriptionsProvider.notifier).loadSubscriptions(),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16.0),
@@ -457,7 +567,11 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                 color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(Icons.pie_chart_outline, color: Colors.white, size: 26),
+                              child: const Icon(
+                                Icons.pie_chart_outline,
+                                color: Colors.white,
+                                size: 26,
+                              ),
                             ),
                             const SizedBox(width: 16),
                             Expanded(
@@ -466,7 +580,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                 children: [
                                   const Text(
                                     'Total Estimasi Pengeluaran Bulanan',
-                                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -480,7 +597,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     '${state.activeCount} layanan langganan aktif',
-                                    style: const TextStyle(fontSize: 12, color: AppColors.primaryDark),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.primaryDark,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -492,7 +612,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                     const SizedBox(height: 20),
                     const Text(
                       'Daftar Layanan Langganan',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     if (state.subscriptions.isEmpty)
@@ -502,16 +625,26 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                           child: Center(
                             child: Column(
                               children: [
-                                Icon(Icons.subscriptions_outlined, size: 56, color: AppColors.textMuted),
+                                Icon(
+                                  Icons.subscriptions_outlined,
+                                  size: 56,
+                                  color: AppColors.textMuted,
+                                ),
                                 SizedBox(height: 12),
                                 Text(
                                   'Belum ada langganan digital',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
                                 ),
                                 SizedBox(height: 4),
                                 Text(
                                   'Tekan tombol + di bawah untuk menambahkan langganan.',
-                                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 13,
+                                  ),
                                   textAlign: TextAlign.center,
                                 ),
                               ],
@@ -524,7 +657,8 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: state.subscriptions.length,
-                        separatorBuilder: (_, index) => const SizedBox(height: 10),
+                        separatorBuilder: (_, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final sub = state.subscriptions[index];
                           final days = sub.daysRemaining;
@@ -538,20 +672,29 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       CircleAvatar(
                                         backgroundColor: AppColors.primaryLight,
-                                        child: const Icon(Icons.subscriptions, color: AppColors.primary, size: 20),
+                                        child: const Icon(
+                                          Icons.subscriptions,
+                                          color: AppColors.primary,
+                                          size: 20,
+                                        ),
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               sub.name,
-                                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
@@ -562,47 +705,88 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                                 fontSize: 13,
                                               ),
                                             ),
-                                            if (sub.billingCycle != 'monthly') ...[
+                                            if (sub.billingCycle !=
+                                                'monthly') ...[
                                               const SizedBox(height: 2),
                                               Text(
                                                 '≈ ${CurrencyFormatter.format(sub.normalizedMonthlyCost)} / bulan',
-                                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                                                style: const TextStyle(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                  fontSize: 11,
+                                                ),
                                               ),
                                             ],
                                           ],
                                         ),
                                       ),
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
                                         children: [
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 3,
+                                            ),
                                             decoration: BoxDecoration(
                                               color: isPaid
                                                   ? const Color(0xFFDCFCE7)
-                                                  : (isUrgent ? AppColors.warningBackground : const Color(0xFFFEF3C7)),
-                                              borderRadius: BorderRadius.circular(6),
+                                                  : (isUrgent
+                                                        ? AppColors
+                                                              .warningBackground
+                                                        : const Color(
+                                                            0xFFFEF3C7,
+                                                          )),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
                                               border: Border.all(
                                                 color: isPaid
                                                     ? const Color(0xFF16A34A)
-                                                    : (isUrgent ? AppColors.warning : const Color(0xFFF59E0B)),
+                                                    : (isUrgent
+                                                          ? AppColors.warning
+                                                          : const Color(
+                                                              0xFFF59E0B,
+                                                            )),
                                               ),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 Icon(
-                                                  isPaid ? Icons.check_circle : (isUrgent ? Icons.warning_amber_rounded : Icons.schedule),
+                                                  isPaid
+                                                      ? Icons.check_circle
+                                                      : (isUrgent
+                                                            ? Icons
+                                                                  .warning_amber_rounded
+                                                            : Icons.schedule),
                                                   size: 11,
-                                                  color: isPaid ? const Color(0xFF16A34A) : (isUrgent ? AppColors.warning : const Color(0xFFD97706)),
+                                                  color: isPaid
+                                                      ? const Color(0xFF16A34A)
+                                                      : (isUrgent
+                                                            ? AppColors.warning
+                                                            : const Color(
+                                                                0xFFD97706,
+                                                              )),
                                                 ),
                                                 const SizedBox(width: 4),
                                                 Text(
-                                                  isPaid ? 'Sudah Dibayar' : 'Belum Dibayar',
+                                                  isPaid
+                                                      ? 'Sudah Dibayar'
+                                                      : 'Belum Dibayar',
                                                   style: TextStyle(
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.bold,
-                                                    color: isPaid ? const Color(0xFF16A34A) : (isUrgent ? AppColors.warning : const Color(0xFFD97706)),
+                                                    color: isPaid
+                                                        ? const Color(
+                                                            0xFF16A34A,
+                                                          )
+                                                        : (isUrgent
+                                                              ? AppColors
+                                                                    .warning
+                                                              : const Color(
+                                                                  0xFFD97706,
+                                                                )),
                                                   ),
                                                 ),
                                               ],
@@ -610,11 +794,19 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            days != null ? (days <= 0 ? 'Tempo hari ini!' : '$days hari lagi') : '-',
+                                            days != null
+                                                ? (days <= 0
+                                                      ? 'Tempo hari ini!'
+                                                      : '$days hari lagi')
+                                                : '-',
                                             style: TextStyle(
                                               fontSize: 11,
-                                              color: isUrgent ? AppColors.warning : AppColors.textSecondary,
-                                              fontWeight: isUrgent ? FontWeight.bold : FontWeight.normal,
+                                              color: isUrgent
+                                                  ? AppColors.warning
+                                                  : AppColors.textSecondary,
+                                              fontWeight: isUrgent
+                                                  ? FontWeight.bold
+                                                  : FontWeight.normal,
                                             ),
                                           ),
                                         ],
@@ -622,18 +814,29 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 12),
-                                  const Divider(height: 1, color: AppColors.divider),
+                                  const Divider(
+                                    height: 1,
+                                    color: AppColors.divider,
+                                  ),
                                   const SizedBox(height: 10),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Row(
                                         children: [
-                                          const Icon(Icons.calendar_month, size: 14, color: AppColors.textSecondary),
+                                          const Icon(
+                                            Icons.calendar_month,
+                                            size: 14,
+                                            color: AppColors.textSecondary,
+                                          ),
                                           const SizedBox(width: 4),
                                           Text(
                                             'Jatuh tempo: ${DateFormatter.formatString(sub.nextBillingDate)}',
-                                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.textSecondary,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -642,50 +845,115 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                           if (isPaid)
                                             OutlinedButton.icon(
                                               style: OutlinedButton.styleFrom(
-                                                foregroundColor: AppColors.income,
-                                                side: const BorderSide(color: AppColors.income),
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                                textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                                foregroundColor:
+                                                    AppColors.income,
+                                                side: const BorderSide(
+                                                  color: AppColors.income,
+                                                ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 6,
+                                                    ),
+                                                textStyle: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
-                                              icon: const Icon(Icons.check, size: 14),
+                                              icon: const Icon(
+                                                Icons.check,
+                                                size: 14,
+                                              ),
                                               label: const Text('Lunas'),
                                               onPressed: null,
                                             )
                                           else
                                             ElevatedButton.icon(
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColors.primary,
+                                                backgroundColor:
+                                                    AppColors.primary,
                                                 foregroundColor: Colors.white,
-                                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                                textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 8,
+                                                    ),
+                                                textStyle: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
-                                              icon: const Icon(Icons.payment, size: 14),
-                                              label: const Text('Bayar Tagihan'),
-                                              onPressed: () => _handlePaySubscription(sub),
+                                              icon: const Icon(
+                                                Icons.payment,
+                                                size: 14,
+                                              ),
+                                              label: const Text(
+                                                'Bayar Tagihan',
+                                              ),
+                                              onPressed: () =>
+                                                  _handlePaySubscription(sub),
                                             ),
                                           const SizedBox(width: 4),
                                           IconButton(
-                                            icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.textMuted),
+                                            icon: const Icon(
+                                              Icons.delete_outline,
+                                              size: 18,
+                                              color: AppColors.textMuted,
+                                            ),
                                             onPressed: () async {
                                               final confirm = await showDialog<bool>(
                                                 context: context,
                                                 builder: (ctx) => AlertDialog(
-                                                  title: const Text('Hapus Langganan?'),
-                                                  content: Text('Langganan "${sub.name}" akan dihapus dari daftar aktif.'),
+                                                  title: const Text(
+                                                    'Hapus Langganan?',
+                                                  ),
+                                                  content: Text(
+                                                    'Langganan "${sub.name}" akan dihapus dari daftar aktif.',
+                                                  ),
                                                   actions: [
-                                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+                                                    TextButton(
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                            ctx,
+                                                            false,
+                                                          ),
+                                                      child: const Text(
+                                                        'Batal',
+                                                      ),
+                                                    ),
                                                     ElevatedButton(
-                                                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.expense),
-                                                      onPressed: () => Navigator.pop(ctx, true),
-                                                      child: const Text('Hapus'),
+                                                      style:
+                                                          ElevatedButton.styleFrom(
+                                                            backgroundColor:
+                                                                AppColors
+                                                                    .expense,
+                                                          ),
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                            ctx,
+                                                            true,
+                                                          ),
+                                                      child: const Text(
+                                                        'Hapus',
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
                                               );
 
                                               if (confirm == true) {
-                                                await ref.read(subscriptionsProvider.notifier).deleteSubscription(sub.id);
-                                                ref.read(dashboardProvider.notifier).refresh();
+                                                await ref
+                                                    .read(
+                                                      subscriptionsProvider
+                                                          .notifier,
+                                                    )
+                                                    .deleteSubscription(sub.id);
+                                                ref
+                                                    .read(
+                                                      dashboardProvider
+                                                          .notifier,
+                                                    )
+                                                    .refresh();
                                               }
                                             },
                                           ),

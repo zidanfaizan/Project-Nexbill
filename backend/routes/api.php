@@ -3,14 +3,18 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // Autentikasi Publik
-    Route::prefix('auth')->group(function () {
+    // Healthcheck Publik (Verifikasi status API & koneksi database)
+    Route::get('/health', HealthController::class);
+
+    // Autentikasi Publik (dengan rate limiter anti brute-force)
+    Route::prefix('auth')->middleware('throttle:30,1')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
     });

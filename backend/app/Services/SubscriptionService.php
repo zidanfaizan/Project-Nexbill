@@ -170,8 +170,12 @@ class SubscriptionService
                     'subscription' => $subscription->load('category'),
                 ];
             } catch (\Illuminate\Database\QueryException $e) {
-                // Tangkap jika terjadi race condition / constraint unik level database
-                if ($e->getCode() == 23000 || str_contains($e->getMessage(), 'UNIQUE constraint failed')) {
+                // Tangkap jika terjadi race condition / constraint unik level database (SQLite & MySQL)
+                if (
+                    $e->getCode() == 23000
+                    || str_contains($e->getMessage(), 'UNIQUE constraint failed')
+                    || str_contains($e->getMessage(), 'Duplicate entry')
+                ) {
                     throw ValidationException::withMessages([
                         'payment' => ["Pembayaran langganan {$subscription->name} untuk siklus jatuh tempo {$dueDateStr} sudah pernah dicatat."],
                     ]);

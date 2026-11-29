@@ -41,13 +41,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     showDialog(
       context: context,
       builder: (dlgCtx) => AlertDialog(
-        title: Text('Tambah Kategori ${defaultType == 'expense' ? 'Pengeluaran' : 'Pemasukan'}'),
+        title: Text(
+          'Tambah Kategori ${defaultType == 'expense' ? 'Pengeluaran' : 'Pemasukan'}',
+        ),
         content: TextField(
           controller: nameController,
           autofocus: true,
           decoration: InputDecoration(
             labelText: 'Nama Kategori',
-            hintText: defaultType == 'expense' ? 'Misal: Kopi, Laundry, Pulsa' : 'Misal: Bonus, Dividen, Hadiah',
+            hintText: defaultType == 'expense'
+                ? 'Misal: Kopi, Laundry, Pulsa'
+                : 'Misal: Bonus, Dividen, Hadiah',
           ),
         ),
         actions: [
@@ -60,10 +64,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               final name = nameController.text.trim();
               if (name.isEmpty) return;
               final nav = Navigator.of(dlgCtx);
-              final newCat = await ref.read(categoriesProvider.notifier).addCategory(
+              final newCat = await ref
+                  .read(categoriesProvider.notifier)
+                  .addCategory(
                     name: name,
                     type: defaultType,
-                    icon: defaultType == 'expense' ? 'shopping_bag' : 'payments',
+                    icon: defaultType == 'expense'
+                        ? 'shopping_bag'
+                        : 'payments',
                     color: defaultType == 'expense' ? '#DC2626' : '#16A34A',
                   );
               if (newCat != null) {
@@ -89,7 +97,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     DateTime selectedDate = DateTime.now();
     String selectedPaymentMethod = 'Cash';
 
-    final initialCats = ref.read(categoriesProvider).categories.where((c) => c.type == selectedType).toList();
+    final initialCats = ref
+        .read(categoriesProvider)
+        .categories
+        .where((c) => c.type == selectedType)
+        .toList();
     if (initialCats.isNotEmpty) {
       selectedCategoryId = initialCats.first.id;
     }
@@ -104,8 +116,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
-            final activeCats = ref.read(categoriesProvider).categories.where((c) => c.type == selectedType).toList();
-            if (selectedCategoryId == null || !activeCats.any((c) => c.id == selectedCategoryId)) {
+            final activeCats = ref
+                .read(categoriesProvider)
+                .categories
+                .where((c) => c.type == selectedType)
+                .toList();
+            if (selectedCategoryId == null ||
+                !activeCats.any((c) => c.id == selectedCategoryId)) {
               if (activeCats.isNotEmpty) {
                 selectedCategoryId = activeCats.first.id;
               } else {
@@ -130,7 +147,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       children: [
                         const Text(
                           'Catat Transaksi Baru',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -148,7 +168,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             selected: selectedType == 'expense',
                             selectedColor: AppColors.expenseBackground,
                             labelStyle: TextStyle(
-                              color: selectedType == 'expense' ? AppColors.expense : AppColors.textPrimary,
+                              color: selectedType == 'expense'
+                                  ? AppColors.expense
+                                  : AppColors.textPrimary,
                               fontWeight: FontWeight.bold,
                             ),
                             onSelected: (val) {
@@ -167,7 +189,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             selected: selectedType == 'income',
                             selectedColor: AppColors.incomeBackground,
                             labelStyle: TextStyle(
-                              color: selectedType == 'income' ? AppColors.income : AppColors.textPrimary,
+                              color: selectedType == 'income'
+                                  ? AppColors.income
+                                  : AppColors.textPrimary,
                               fontWeight: FontWeight.bold,
                             ),
                             onSelected: (val) {
@@ -184,7 +208,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     const SizedBox(height: 16),
                     TextField(
                       controller: amountController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: const InputDecoration(
                         labelText: 'Nominal Transaksi (Rp)',
                         prefixText: 'Rp ',
@@ -203,9 +229,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     // Kategori Header & Selector
                     Consumer(
                       builder: (bCtx, watchRef, _) {
-                        final catsList = watchRef.watch(categoriesProvider).categories;
-                        final activeCats = catsList.where((c) => c.type == selectedType).toList();
-                        if (selectedCategoryId == null || !activeCats.any((c) => c.id == selectedCategoryId)) {
+                        final catsList = watchRef
+                            .watch(categoriesProvider)
+                            .categories;
+                        final activeCats = catsList
+                            .where((c) => c.type == selectedType)
+                            .toList();
+                        if (selectedCategoryId == null ||
+                            !activeCats.any(
+                              (c) => c.id == selectedCategoryId,
+                            )) {
                           if (activeCats.isNotEmpty) {
                             selectedCategoryId = activeCats.first.id;
                           } else {
@@ -221,7 +254,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               children: [
                                 const Text(
                                   'Kategori',
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ),
                                 TextButton.icon(
                                   style: TextButton.styleFrom(
@@ -229,13 +266,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                     padding: EdgeInsets.zero,
                                   ),
                                   icon: const Icon(Icons.add, size: 16),
-                                  label: const Text('Kategori Baru', style: TextStyle(fontSize: 12)),
+                                  label: const Text(
+                                    'Kategori Baru',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
                                   onPressed: () {
-                                    _showQuickAddCategoryDialog(ctx, selectedType, (newId) {
-                                      setSheetState(() {
-                                        selectedCategoryId = newId;
-                                      });
-                                    });
+                                    _showQuickAddCategoryDialog(
+                                      ctx,
+                                      selectedType,
+                                      (newId) {
+                                        setSheetState(() {
+                                          selectedCategoryId = newId;
+                                        });
+                                      },
+                                    );
                                   },
                                 ),
                               ],
@@ -244,15 +288,22 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             if (activeCats.isEmpty)
                               InkWell(
                                 onTap: () {
-                                  _showQuickAddCategoryDialog(ctx, selectedType, (newId) {
-                                    setSheetState(() {
-                                      selectedCategoryId = newId;
-                                    });
-                                  });
+                                  _showQuickAddCategoryDialog(
+                                    ctx,
+                                    selectedType,
+                                    (newId) {
+                                      setSheetState(() {
+                                        selectedCategoryId = newId;
+                                      });
+                                    },
+                                  );
                                 },
                                 borderRadius: BorderRadius.circular(10),
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: AppColors.background,
                                     borderRadius: BorderRadius.circular(10),
@@ -260,12 +311,19 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(Icons.add_circle_outline, size: 18, color: AppColors.primary),
+                                      const Icon(
+                                        Icons.add_circle_outline,
+                                        size: 18,
+                                        color: AppColors.primary,
+                                      ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           'Belum ada kategori ${selectedType == 'expense' ? 'pengeluaran' : 'pemasukan'}. Klik untuk tambah.',
-                                          style: const TextStyle(fontSize: 13, color: AppColors.primary),
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            color: AppColors.primary,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -283,7 +341,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                     value: cat.id,
                                     child: Row(
                                       children: [
-                                        Icon(cat.iconData, color: cat.parsedColor, size: 18),
+                                        Icon(
+                                          cat.iconData,
+                                          color: cat.parsedColor,
+                                          size: 18,
+                                        ),
                                         const SizedBox(width: 8),
                                         Text(cat.name),
                                       ],
@@ -305,7 +367,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         Expanded(
                           child: OutlinedButton.icon(
                             icon: const Icon(Icons.calendar_today, size: 16),
-                            label: Text(DateFormatter.formatShort(selectedDate)),
+                            label: Text(
+                              DateFormatter.formatShort(selectedDate),
+                            ),
                             onPressed: () async {
                               final picked = await showDatePicker(
                                 context: ctx,
@@ -323,17 +387,41 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         Expanded(
                           child: DropdownButtonFormField<String>(
                             value: selectedPaymentMethod,
-                            decoration: const InputDecoration(labelText: 'Metode Bayar'),
+                            decoration: const InputDecoration(
+                              labelText: 'Metode Bayar',
+                            ),
                             items: const [
-                              DropdownMenuItem(value: 'Cash', child: Text('Tunai (Cash)')),
-                              DropdownMenuItem(value: 'BCA', child: Text('BCA')),
-                              DropdownMenuItem(value: 'GoPay', child: Text('GoPay')),
-                              DropdownMenuItem(value: 'OVO', child: Text('OVO')),
-                              DropdownMenuItem(value: 'Mandiri', child: Text('Mandiri')),
-                              DropdownMenuItem(value: 'Lainnya', child: Text('Lainnya')),
+                              DropdownMenuItem(
+                                value: 'Cash',
+                                child: Text('Tunai (Cash)'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'BCA',
+                                child: Text('BCA'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'GoPay',
+                                child: Text('GoPay'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'OVO',
+                                child: Text('OVO'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Mandiri',
+                                child: Text('Mandiri'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Lainnya',
+                                child: Text('Lainnya'),
+                              ),
                             ],
                             onChanged: (val) {
-                              if (val != null) setSheetState(() => selectedPaymentMethod = val);
+                              if (val != null) {
+                                setSheetState(
+                                  () => selectedPaymentMethod = val,
+                                );
+                              }
                             },
                           ),
                         ),
@@ -350,37 +438,50 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: () async {
-                        final rawAmount = amountController.text.replaceAll(RegExp(r'[^0-9.]'), '');
+                        final rawAmount = amountController.text.replaceAll(
+                          RegExp(r'[^0-9.]'),
+                          '',
+                        );
                         final amount = double.tryParse(rawAmount);
 
                         if (amount == null || amount <= 0) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(content: Text('Nominal harus lebih dari 0.')),
+                            const SnackBar(
+                              content: Text('Nominal harus lebih dari 0.'),
+                            ),
                           );
                           return;
                         }
 
                         if (descController.text.trim().isEmpty) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(content: Text('Deskripsi transaksi wajib diisi.')),
+                            const SnackBar(
+                              content: Text('Deskripsi transaksi wajib diisi.'),
+                            ),
                           );
                           return;
                         }
 
                         if (selectedCategoryId == null) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(content: Text('Pilih salah satu kategori.')),
+                            const SnackBar(
+                              content: Text('Pilih salah satu kategori.'),
+                            ),
                           );
                           return;
                         }
 
                         final nav = Navigator.of(ctx);
-                        final success = await ref.read(transactionsProvider.notifier).addTransaction(
+                        final success = await ref
+                            .read(transactionsProvider.notifier)
+                            .addTransaction(
                               categoryId: selectedCategoryId!,
                               amount: amount,
                               type: selectedType,
                               description: descController.text.trim(),
-                              transactionDate: selectedDate.toIso8601String().substring(0, 10),
+                              transactionDate: selectedDate
+                                  .toIso8601String()
+                                  .substring(0, 10),
                               paymentMethod: selectedPaymentMethod,
                               notes: notesController.text.trim(),
                             );
@@ -408,15 +509,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final state = ref.watch(transactionsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Riwayat Transaksi'),
-      ),
+      appBar: AppBar(title: const Text('Riwayat Transaksi')),
       body: Column(
         children: [
           // Search & Filter Header
           Container(
             color: AppColors.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: Column(
               children: [
                 TextField(
@@ -429,14 +531,21 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             icon: const Icon(Icons.clear, size: 18),
                             onPressed: () {
                               _searchController.clear();
-                              ref.read(transactionsProvider.notifier).setSearchQuery('');
+                              ref
+                                  .read(transactionsProvider.notifier)
+                                  .setSearchQuery('');
                             },
                           )
                         : null,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                   ),
                   onChanged: (val) {
-                    ref.read(transactionsProvider.notifier).setSearchQuery(val.trim());
+                    ref
+                        .read(transactionsProvider.notifier)
+                        .setSearchQuery(val.trim());
                   },
                 ),
                 const SizedBox(height: 8),
@@ -447,21 +556,27 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       FilterChip(
                         label: const Text('Semua'),
                         selected: state.selectedType == null,
-                        onSelected: (_) => ref.read(transactionsProvider.notifier).setTypeFilter(null),
+                        onSelected: (_) => ref
+                            .read(transactionsProvider.notifier)
+                            .setTypeFilter(null),
                       ),
                       const SizedBox(width: 8),
                       FilterChip(
                         label: const Text('Pengeluaran'),
                         selected: state.selectedType == 'expense',
                         selectedColor: AppColors.expenseBackground,
-                        onSelected: (_) => ref.read(transactionsProvider.notifier).setTypeFilter('expense'),
+                        onSelected: (_) => ref
+                            .read(transactionsProvider.notifier)
+                            .setTypeFilter('expense'),
                       ),
                       const SizedBox(width: 8),
                       FilterChip(
                         label: const Text('Pemasukan'),
                         selected: state.selectedType == 'income',
                         selectedColor: AppColors.incomeBackground,
-                        onSelected: (_) => ref.read(transactionsProvider.notifier).setTypeFilter('income'),
+                        onSelected: (_) => ref
+                            .read(transactionsProvider.notifier)
+                            .setTypeFilter('income'),
                       ),
                     ],
                   ),
@@ -476,38 +591,57 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             child: state.isLoading && state.transactions.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : RefreshIndicator(
-                    onRefresh: () => ref.read(transactionsProvider.notifier).loadTransactions(),
+                    onRefresh: () => ref
+                        .read(transactionsProvider.notifier)
+                        .loadTransactions(),
                     child: state.transactions.isEmpty
                         ? LayoutBuilder(
-                            builder: (context, constraints) => SingleChildScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                                child: Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.receipt_long_outlined, size: 64, color: AppColors.textMuted.withValues(alpha: 0.5)),
-                                      const SizedBox(height: 16),
-                                      const Text(
-                                        'Belum ada transaksi ditemukan',
-                                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            builder: (context, constraints) =>
+                                SingleChildScrollView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minHeight: constraints.maxHeight,
+                                    ),
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.receipt_long_outlined,
+                                            size: 64,
+                                            color: AppColors.textMuted
+                                                .withValues(alpha: 0.5),
+                                          ),
+                                          const SizedBox(height: 16),
+                                          const Text(
+                                            'Belum ada transaksi ditemukan',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          const Text(
+                                            'Tekan tombol + di bawah untuk mencatat transaksi baru.',
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(height: 6),
-                                      const Text(
-                                        'Tekan tombol + di bawah untuk mencatat transaksi baru.',
-                                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
                           )
                         : ListView.separated(
                             padding: const EdgeInsets.all(16),
                             itemCount: state.transactions.length,
-                            separatorBuilder: (_, index) => const SizedBox(height: 8),
+                            separatorBuilder: (_, index) =>
+                                const SizedBox(height: 8),
                             itemBuilder: (context, index) {
                               final tx = state.transactions[index];
                               final isIncome = tx.isIncome;
@@ -516,13 +650,24 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               return Card(
                                 child: ListTile(
                                   leading: CircleAvatar(
-                                    backgroundColor: isIncome ? AppColors.incomeBackground : AppColors.expenseBackground,
+                                    backgroundColor: isIncome
+                                        ? AppColors.incomeBackground
+                                        : AppColors.expenseBackground,
                                     child: Icon(
-                                      isIncome ? Icons.arrow_downward : Icons.arrow_upward,
-                                      color: isIncome ? AppColors.income : AppColors.expense,
+                                      isIncome
+                                          ? Icons.arrow_downward
+                                          : Icons.arrow_upward,
+                                      color: isIncome
+                                          ? AppColors.income
+                                          : AppColors.expense,
                                     ),
                                   ),
-                                  title: Text(tx.description, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  title: Text(
+                                    tx.description,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                   subtitle: Text(
                                     '${DateFormatter.formatString(tx.transactionDate)} • ${cat?.name ?? 'Umum'} • ${tx.paymentMethod}',
                                   ),
@@ -534,22 +679,41 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 14,
-                                          color: isIncome ? AppColors.income : AppColors.expense,
+                                          color: isIncome
+                                              ? AppColors.income
+                                              : AppColors.expense,
                                         ),
                                       ),
                                       IconButton(
-                                        icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.textMuted),
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          size: 20,
+                                          color: AppColors.textMuted,
+                                        ),
                                         onPressed: () async {
                                           final confirm = await showDialog<bool>(
                                             context: context,
                                             builder: (ctx) => AlertDialog(
-                                              title: const Text('Hapus Transaksi?'),
-                                              content: Text('Transaksi "${tx.description}" sebesar ${CurrencyFormatter.format(tx.amount)} akan dihapus.'),
+                                              title: const Text(
+                                                'Hapus Transaksi?',
+                                              ),
+                                              content: Text(
+                                                'Transaksi "${tx.description}" sebesar ${CurrencyFormatter.format(tx.amount)} akan dihapus.',
+                                              ),
                                               actions: [
-                                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+                                                TextButton(
+                                                  onPressed: () =>
+                                                      Navigator.pop(ctx, false),
+                                                  child: const Text('Batal'),
+                                                ),
                                                 ElevatedButton(
-                                                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.expense),
-                                                  onPressed: () => Navigator.pop(ctx, true),
+                                                  style:
+                                                      ElevatedButton.styleFrom(
+                                                        backgroundColor:
+                                                            AppColors.expense,
+                                                      ),
+                                                  onPressed: () =>
+                                                      Navigator.pop(ctx, true),
                                                   child: const Text('Hapus'),
                                                 ),
                                               ],
@@ -557,8 +721,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                           );
 
                                           if (confirm == true) {
-                                            await ref.read(transactionsProvider.notifier).deleteTransaction(tx.id);
-                                            ref.read(dashboardProvider.notifier).refresh();
+                                            await ref
+                                                .read(
+                                                  transactionsProvider.notifier,
+                                                )
+                                                .deleteTransaction(tx.id);
+                                            ref
+                                                .read(
+                                                  dashboardProvider.notifier,
+                                                )
+                                                .refresh();
                                           }
                                         },
                                       ),

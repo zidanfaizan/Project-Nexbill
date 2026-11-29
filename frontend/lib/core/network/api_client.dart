@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../config/app_config.dart';
 import '../storage/token_storage.dart';
 
@@ -12,7 +13,7 @@ class ApiClient {
   ApiClient._internal() {
     dio = Dio(
       BaseOptions(
-        baseUrl: AppConfig.apiBaseUrl,
+        baseUrl: AppConfig.normalizedApiBaseUrl,
         connectTimeout: const Duration(seconds: 15),
         receiveTimeout: const Duration(seconds: 15),
         headers: {
@@ -64,7 +65,10 @@ class ApiClient {
         return 'Koneksi ke server timeout. Silakan periksa jaringan Anda.';
       }
       if (error.type == DioExceptionType.connectionError) {
-        return 'Gagal terhubung ke server backend (${AppConfig.apiBaseUrl}). Pastikan server Laravel aktif.';
+        if (kDebugMode) {
+          return 'Gagal terhubung ke server backend (${AppConfig.normalizedApiBaseUrl}). Pastikan server aktif.';
+        }
+        return 'Gagal terhubung ke server. Periksa koneksi internet Anda dan coba lagi.';
       }
     }
     return error.toString();

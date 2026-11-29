@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../providers/categories_provider.dart';
 
@@ -10,7 +11,8 @@ class CategoriesScreen extends ConsumerStatefulWidget {
   ConsumerState<CategoriesScreen> createState() => _CategoriesScreenState();
 }
 
-class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with SingleTickerProviderStateMixin {
+class _CategoriesScreenState extends ConsumerState<CategoriesScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -57,7 +59,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
                     children: [
                       const Text(
                         'Tambah Kategori Baru',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
@@ -80,9 +85,13 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
                         child: ChoiceChip(
                           label: const Text('Pengeluaran'),
                           selected: selectedType == 'expense',
-                          selectedColor: AppColors.expense.withValues(alpha: 0.15),
+                          selectedColor: AppColors.expense.withValues(
+                            alpha: 0.15,
+                          ),
                           onSelected: (val) {
-                            if (val) setModalState(() => selectedType = 'expense');
+                            if (val) {
+                              setModalState(() => selectedType = 'expense');
+                            }
                           },
                         ),
                       ),
@@ -91,9 +100,13 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
                         child: ChoiceChip(
                           label: const Text('Pemasukan'),
                           selected: selectedType == 'income',
-                          selectedColor: AppColors.income.withValues(alpha: 0.15),
+                          selectedColor: AppColors.income.withValues(
+                            alpha: 0.15,
+                          ),
                           onSelected: (val) {
-                            if (val) setModalState(() => selectedType = 'income');
+                            if (val) {
+                              setModalState(() => selectedType = 'income');
+                            }
                           },
                         ),
                       ),
@@ -104,7 +117,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
                     onPressed: () async {
                       if (nameController.text.trim().isEmpty) return;
                       final nav = Navigator.of(ctx);
-                      final newCat = await ref.read(categoriesProvider.notifier).addCategory(
+                      final newCat = await ref
+                          .read(categoriesProvider.notifier)
+                          .addCategory(
                             name: nameController.text.trim(),
                             type: selectedType,
                             icon: selectedIcon,
@@ -172,7 +187,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: const Center(
-                    child: Text('Belum ada kategori.', style: TextStyle(color: AppColors.textSecondary)),
+                    child: Text(
+                      'Belum ada kategori.',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
                   ),
                 ),
               ),
@@ -183,43 +201,60 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> with Single
               itemCount: categories.length,
               separatorBuilder: (_, index) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
-        final cat = categories[index];
-        return Card(
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: cat.parsedColor.withValues(alpha: 0.15),
-              child: Icon(cat.iconData, color: cat.parsedColor),
-            ),
-            title: Text(cat.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(cat.type == 'income' ? 'Pemasukan' : 'Pengeluaran'),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline, color: AppColors.expense),
-              onPressed: () async {
-                final confirm = await showDialog<bool>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: const Text('Hapus Kategori?'),
-                    content: Text('Kategori "${cat.name}" akan dihapus. Riwayat transaksi masa lalu akan tetap tersimpan.'),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.expense),
-                        onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text('Hapus'),
+                final cat = categories[index];
+                return Card(
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: cat.parsedColor.withValues(alpha: 0.15),
+                      child: Icon(cat.iconData, color: cat.parsedColor),
+                    ),
+                    title: Text(
+                      cat.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      cat.type == 'income' ? 'Pemasukan' : 'Pengeluaran',
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.expense,
                       ),
-                    ],
+                      onPressed: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Hapus Kategori?'),
+                            content: Text(
+                              'Kategori "${cat.name}" akan dihapus. Riwayat transaksi masa lalu akan tetap tersimpan.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('Batal'),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.expense,
+                                ),
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('Hapus'),
+                              ),
+                            ],
+                          ),
+                        );
+
+                        if (confirm == true) {
+                          ref
+                              .read(categoriesProvider.notifier)
+                              .deleteCategory(cat.id);
+                        }
+                      },
+                    ),
                   ),
                 );
-
-                if (confirm == true) {
-                  ref.read(categoriesProvider.notifier).deleteCategory(cat.id);
-                }
               },
             ),
-          ),
-        );
-      },
-    ),
-  );
-}
+    );
+  }
 }
