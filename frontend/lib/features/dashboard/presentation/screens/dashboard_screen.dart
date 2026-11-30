@@ -171,7 +171,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Text(
-                    DateFormatter.formatMonthYear(DateTime.now()),
+                    DateFormatter.formatMonthYear(
+                      summary != null
+                          ? DateTime(summary.year, summary.month)
+                          : DateTime.now(),
+                    ),
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                   ),
                 ),
@@ -204,16 +208,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         child: const Icon(Icons.arrow_downward, color: AppColors.income, size: 18),
                       ),
                       const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Pemasukan', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                          const SizedBox(height: 2),
-                          Text(
-                            CurrencyFormatter.format(totalIncome),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.income),
-                          ),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Pemasukan', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                CurrencyFormatter.format(totalIncome),
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.income),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -232,16 +242,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         child: const Icon(Icons.arrow_upward, color: AppColors.expense, size: 18),
                       ),
                       const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Pengeluaran', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                          const SizedBox(height: 2),
-                          Text(
-                            CurrencyFormatter.format(totalExpense),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.expense),
-                          ),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Pengeluaran', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                CurrencyFormatter.format(totalExpense),
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.expense),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

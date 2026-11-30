@@ -4,10 +4,8 @@ import 'package:nexbill/core/theme/app_colors.dart';
 import 'package:nexbill/core/utils/currency_formatter.dart';
 import 'package:nexbill/core/utils/date_formatter.dart';
 import 'package:nexbill/features/categories/presentation/providers/categories_provider.dart';
-import 'package:nexbill/features/dashboard/presentation/providers/dashboard_provider.dart';
 import 'package:nexbill/features/subscriptions/data/models/subscription_model.dart';
 import 'package:nexbill/features/subscriptions/presentation/providers/subscriptions_provider.dart';
-import 'package:nexbill/features/transactions/presentation/providers/transactions_provider.dart';
 
 class SubscriptionsScreen extends ConsumerStatefulWidget {
   const SubscriptionsScreen({super.key});
@@ -467,7 +465,6 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
 
                         if (success) {
                           nav.pop();
-                          ref.read(dashboardProvider.notifier).refresh();
                         }
                       },
                       child: const Text('Simpan Langganan'),
@@ -524,9 +521,6 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           backgroundColor: AppColors.income,
         ),
       );
-      // Sinkronkan transaksi & dashboard
-      ref.read(transactionsProvider.notifier).loadTransactions();
-      ref.read(dashboardProvider.notifier).refresh();
     } else {
       final error =
           ref.read(subscriptionsProvider).errorMessage ??
@@ -948,12 +942,6 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                                           .notifier,
                                                     )
                                                     .deleteSubscription(sub.id);
-                                                ref
-                                                    .read(
-                                                      dashboardProvider
-                                                          .notifier,
-                                                    )
-                                                    .refresh();
                                               }
                                             },
                                           ),

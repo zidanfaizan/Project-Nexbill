@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../../dashboard/presentation/providers/dashboard_provider.dart';
+import '../../../transactions/presentation/providers/transactions_provider.dart';
 import '../../data/models/subscription_model.dart';
 
 class SubscriptionsState {
@@ -36,9 +38,10 @@ class SubscriptionsState {
 }
 
 class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
+  final Ref _ref;
   final ApiClient _apiClient = ApiClient();
 
-  SubscriptionsNotifier() : super(const SubscriptionsState()) {
+  SubscriptionsNotifier(this._ref) : super(const SubscriptionsState()) {
     loadSubscriptions();
   }
 
@@ -85,7 +88,10 @@ class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
       });
 
       if (response.statusCode == 201 && response.data['success'] == true) {
-        await loadSubscriptions();
+        await Future.wait([
+          loadSubscriptions(),
+          _ref.read(dashboardProvider.notifier).refresh(),
+        ]);
         return true;
       }
     } catch (_) {}
@@ -94,12 +100,21 @@ class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
 
   Future<bool> markAsPaid(int subscriptionId, {String? paymentMethod}) async {
     try {
+      final now = DateTime.now();
+      final localDate =
+          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+
       final response = await _apiClient.dio.post('/v1/subscriptions/$subscriptionId/pay', data: {
+        'payment_date': localDate,
         'payment_method': paymentMethod ?? 'Transfer',
       });
 
       if (response.statusCode == 200 && response.data['success'] == true) {
-        await loadSubscriptions();
+        await Future.wait([
+          loadSubscriptions(),
+          _ref.read(transactionsProvider.notifier).loadTransactions(),
+          _ref.read(dashboardProvider.notifier).refresh(),
+        ]);
         return true;
       }
     } catch (_) {}
@@ -114,6 +129,7 @@ class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
         state = state.copyWith(
           subscriptions: state.subscriptions.where((s) => s.id != id).toList(),
         );
+        await _ref.read(dashboardProvider.notifier).refresh();
         return true;
       }
     } catch (_) {}
@@ -122,5 +138,5 @@ class SubscriptionsNotifier extends StateNotifier<SubscriptionsState> {
 }
 
 final subscriptionsProvider = StateNotifierProvider<SubscriptionsNotifier, SubscriptionsState>((ref) {
-  return SubscriptionsNotifier();
+  return SubscriptionsNotifier(ref);
 });

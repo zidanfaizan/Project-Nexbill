@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/dashboard/presentation/providers/dashboard_provider.dart';
+import '../../features/transactions/presentation/providers/transactions_provider.dart';
 import '../theme/app_colors.dart';
 
 /// Shell Scaffold dengan Bottom Navigation Bar Material 3
-class MainScaffoldShell extends StatelessWidget {
+class MainScaffoldShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   const MainScaffoldShell({
@@ -11,7 +14,14 @@ class MainScaffoldShell extends StatelessWidget {
     required this.navigationShell,
   });
 
-  void _onDestinationSelected(int index) {
+  void _onDestinationSelected(WidgetRef ref, int index) {
+    if (index != navigationShell.currentIndex) {
+      if (index == 0) {
+        ref.read(dashboardProvider.notifier).refresh();
+      } else if (index == 1) {
+        ref.read(transactionsProvider.notifier).loadTransactions();
+      }
+    }
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
@@ -19,7 +29,7 @@ class MainScaffoldShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: Container(
@@ -30,7 +40,7 @@ class MainScaffoldShell extends StatelessWidget {
         ),
         child: NavigationBar(
           selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _onDestinationSelected,
+          onDestinationSelected: (index) => _onDestinationSelected(ref, index),
           height: 68,
           destinations: const [
             NavigationDestination(

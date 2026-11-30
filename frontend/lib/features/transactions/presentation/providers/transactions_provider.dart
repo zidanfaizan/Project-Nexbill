@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 import '../../data/models/transaction_model.dart';
 
 class TransactionsState {
@@ -41,9 +42,10 @@ class TransactionsState {
 }
 
 class TransactionsNotifier extends StateNotifier<TransactionsState> {
+  final Ref _ref;
   final ApiClient _apiClient = ApiClient();
 
-  TransactionsNotifier() : super(const TransactionsState()) {
+  TransactionsNotifier(this._ref) : super(const TransactionsState()) {
     loadTransactions();
   }
 
@@ -110,7 +112,10 @@ class TransactionsNotifier extends StateNotifier<TransactionsState> {
       });
 
       if (response.statusCode == 201 && response.data['success'] == true) {
-        await loadTransactions();
+        await Future.wait([
+          loadTransactions(),
+          _ref.read(dashboardProvider.notifier).refresh(),
+        ]);
         return true;
       }
     } catch (_) {}
@@ -124,6 +129,7 @@ class TransactionsNotifier extends StateNotifier<TransactionsState> {
         state = state.copyWith(
           transactions: state.transactions.where((t) => t.id != id).toList(),
         );
+        await _ref.read(dashboardProvider.notifier).refresh();
         return true;
       }
     } catch (_) {}
@@ -132,5 +138,5 @@ class TransactionsNotifier extends StateNotifier<TransactionsState> {
 }
 
 final transactionsProvider = StateNotifierProvider<TransactionsNotifier, TransactionsState>((ref) {
-  return TransactionsNotifier();
+  return TransactionsNotifier(ref);
 });

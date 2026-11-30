@@ -4,7 +4,6 @@ import 'package:nexbill/core/theme/app_colors.dart';
 import 'package:nexbill/core/utils/currency_formatter.dart';
 import 'package:nexbill/core/utils/date_formatter.dart';
 import 'package:nexbill/features/categories/presentation/providers/categories_provider.dart';
-import 'package:nexbill/features/dashboard/presentation/providers/dashboard_provider.dart';
 import 'package:nexbill/features/transactions/presentation/providers/transactions_provider.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
@@ -488,8 +487,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
                         if (success) {
                           nav.pop();
-                          // Refresh dashboard juga
-                          ref.read(dashboardProvider.notifier).refresh();
                         }
                       },
                       child: const Text('Simpan Transaksi'),
@@ -726,11 +723,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                                   transactionsProvider.notifier,
                                                 )
                                                 .deleteTransaction(tx.id);
-                                            ref
-                                                .read(
-                                                  dashboardProvider.notifier,
-                                                )
-                                                .refresh();
                                           }
                                         },
                                       ),

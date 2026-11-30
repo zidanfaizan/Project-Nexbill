@@ -45,14 +45,20 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     try {
-      final queryParams = <String, String>{};
-      if (month != null) queryParams['month'] = month.toString();
-      if (year != null) queryParams['year'] = year.toString();
-      final qStr = queryParams.isNotEmpty ? '?${Uri(queryParameters: queryParams).query}' : '';
+      final now = DateTime.now();
+      final targetMonth = month ?? now.month;
+      final targetYear = year ?? now.year;
 
-      // Parallel API calls
+      final periodParams = {
+        'month': targetMonth.toString(),
+        'year': targetYear.toString(),
+      };
+      final qStr = '?${Uri(queryParameters: periodParams).query}';
+      final trendQuery = '?${Uri(queryParameters: {'months': '6', ...periodParams}).query}';
+
+      // Parallel API calls dengan periode bulan/tahun lokal perangkat agar sinkron
       final summaryFuture = _apiClient.dio.get('/v1/dashboard$qStr');
-      final trendFuture = _apiClient.dio.get('/v1/analytics/expenses?months=6');
+      final trendFuture = _apiClient.dio.get('/v1/analytics/expenses$trendQuery');
       final catFuture = _apiClient.dio.get('/v1/analytics/categories$qStr');
 
       final results = await Future.wait([summaryFuture, trendFuture, catFuture]);

@@ -128,4 +128,62 @@ class DashboardTest extends TestCase
         $this->assertEquals(25000, $transport['total']);
         $this->assertEquals(25.0, $transport['percentage']);
     }
+
+    public function test_dashboard_and_expense_trend_respect_client_month_year_across_timezone_boundary(): void
+    {
+        // Simulasikan waktu server masih akhir bulan sebelumnya (30 Nov 23:00),
+        // sementara perangkat pengguna sudah berada pada 1 Desember 2026.
+        \Carbon\Carbon::setTestNow(\Carbon\Carbon::create(2026, 11, 30, 23, 0, 0, 'Asia/Jakarta'));
+
+        try {
+            $user = User::factory()->create();
+            $cat = Category::factory()->create(['user_id' => $user->id]);
+
+            Transaction::factory()->create([
+                'user_id' => $user->id,
+                'category_id' => $cat->id,
+                'amount' => 50000000,
+                'type' => 'income',
+                'transaction_date' => '2026-12-01',
+            ]);
+
+            Transaction::factory()->create([
+                'user_id' => $user->id,
+                'category_id' => $cat->id,
+                'amount' => 50000,
+                'type' => 'expense',
+                'transaction_date' => '2026-12-01',
+            ]);
+
+            Sanctum::actingAs($user);
+
+            $summaryResponse = $this->getJson('/api/v1/dashboard?month=12&year=2026');
+            $summaryResponse->assertStatus(200)
+                ->assertJsonPath('data.period.month', 12)
+                ->assertJsonPath('data.period.year', 2026)
+                ->assertJsonPath('data.total_income', 50000000)
+                ->assertJsonPath('data.total_expense', 50000)
+                ->assertJsonPath('data.net_balance', 49950000);
+
+            $trendResponse = $this->getJson('/api/v1/analytics/expenses?months=6&month=12&year=2026');
+            $trendResponse->assertStatus(200);
+
+            $trendData = $trendResponse->json('data');
+            $this->assertCount(6, $trendData);
+            $this->assertSame('2026-12', $trendData[5]['month']);
+            $this->assertEquals(50000000, $trendData[5]['income']);
+            $this->assertEquals(50000, $trendData[5]['expense']);
+        } finally {
+            \Carbon\Carbon::setTestNow();
+        }
+    }
+
+    public function test_dashboard_rejects_invalid_period_parameters(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/v1/dashboard?month=13&year=2026')->assertStatus(422);
+        $this->getJson('/api/v1/analytics/expenses?months=36')->assertStatus(422);
+    }
 }

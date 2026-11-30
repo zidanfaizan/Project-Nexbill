@@ -18,8 +18,13 @@ class DashboardController extends Controller
      */
     public function summary(Request $request): JsonResponse
     {
-        $month = $request->query('month') ? (int) $request->query('month') : null;
-        $year = $request->query('year') ? (int) $request->query('year') : null;
+        $validated = $request->validate([
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+        ]);
+
+        $month = isset($validated['month']) ? (int) $validated['month'] : null;
+        $year = isset($validated['year']) ? (int) $validated['year'] : null;
 
         $summary = $this->dashboardService->getSummary($request->user(), $month, $year);
 
@@ -34,8 +39,17 @@ class DashboardController extends Controller
      */
     public function expenseTrend(Request $request): JsonResponse
     {
-        $months = $request->query('months', 6);
-        $trend = $this->dashboardService->getExpenseTrend($request->user(), (int) $months);
+        $validated = $request->validate([
+            'months' => ['nullable', 'integer', 'min:1', 'max:24'],
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+        ]);
+
+        $months = isset($validated['months']) ? (int) $validated['months'] : 6;
+        $month = isset($validated['month']) ? (int) $validated['month'] : null;
+        $year = isset($validated['year']) ? (int) $validated['year'] : null;
+
+        $trend = $this->dashboardService->getExpenseTrend($request->user(), $months, $month, $year);
 
         return response()->json([
             'success' => true,
@@ -48,8 +62,13 @@ class DashboardController extends Controller
      */
     public function categoryDistribution(Request $request): JsonResponse
     {
-        $month = $request->query('month') ? (int) $request->query('month') : null;
-        $year = $request->query('year') ? (int) $request->query('year') : null;
+        $validated = $request->validate([
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+        ]);
+
+        $month = isset($validated['month']) ? (int) $validated['month'] : null;
+        $year = isset($validated['year']) ? (int) $validated['year'] : null;
 
         $distribution = $this->dashboardService->getCategoryDistribution($request->user(), $month, $year);
 

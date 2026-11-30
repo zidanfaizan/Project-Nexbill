@@ -87,15 +87,17 @@ class DashboardService
     }
 
     /**
-     * Menghasilkan data tren pengeluaran dan pemasukan selama 6 bulan terakhir.
+     * Menghasilkan data tren pengeluaran dan pemasukan selama N bulan terakhir hingga bulan target.
      */
-    public function getExpenseTrend(User $user, int $months = 6): array
+    public function getExpenseTrend(User $user, int $months = 6, ?int $month = null, ?int $year = null): array
     {
         $trend = [];
-        $now = now()->startOfMonth();
+        $targetMonth = $month ?: (int) now()->format('m');
+        $targetYear = $year ?: (int) now()->format('Y');
+        $anchorMonth = Carbon::createFromDate($targetYear, $targetMonth, 1)->startOfMonth();
 
         for ($i = $months - 1; $i >= 0; $i--) {
-            $monthDate = $now->copy()->subMonths($i);
+            $monthDate = $anchorMonth->copy()->subMonths($i);
             $startDate = $monthDate->copy()->startOfMonth()->format('Y-m-d');
             $endDate = $monthDate->copy()->endOfMonth()->format('Y-m-d');
 
